@@ -25,11 +25,25 @@ option java_outer_classname = "AtomsProto";
 import "frameworks/proto_logging/stats/attribution_node.proto";
 import "frameworks/proto_logging/stats/atoms/adpf/adpf_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/agif/agif_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/art/art_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/art/background_dexopt_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/art/odrefresh_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/autofill/autofill_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/corenetworking/connectivity/connectivity_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/credentials/credentials_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/display/display_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/expresslog/expresslog_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/gps/gps_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/grammaticalinflection/grammatical_inflection.proto";
 import "frameworks/proto_logging/stats/atoms/hardware/biometrics/biometrics_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/hotword/hotword_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/kernel/kernel_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/locale/locale_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/location/location_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/media/media_drm_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/wearsysui/wearsysui_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/providers/mediaprovider/media_provider_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/sysui/sysui_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/usb/usb_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/view/inputmethod/inputmethod_atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
@@ -40,7 +54,6 @@ import "frameworks/proto_logging/stats/enums/app/job/enums.proto";
 import "frameworks/proto_logging/stats/enums/app/remoteprovisioner_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/settings_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/wearservices/wearservices_enums.proto";
-import "frameworks/proto_logging/stats/enums/app/media_output_enum.proto";
 import "frameworks/proto_logging/stats/enums/app/tvsettings_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/wearsettings_enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/a2dp/enums.proto";
@@ -52,10 +65,8 @@ import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/contexthub/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/biometrics/enums.proto";
-import "frameworks/proto_logging/stats/enums/hardware/sensor/assist/enums.proto";
 import "frameworks/proto_logging/stats/enums/jank/enums.proto";
 import "frameworks/proto_logging/stats/enums/media/audio/enums.proto";
-import "frameworks/proto_logging/stats/enums/media/drm/enums.proto";
 import "frameworks/proto_logging/stats/enums/media/midi/enums.proto";
 import "frameworks/proto_logging/stats/enums/media/outputswitcher/enums.proto";
 import "frameworks/proto_logging/stats/enums/media/enums.proto";
@@ -83,7 +94,6 @@ import "frameworks/proto_logging/stats/enums/stats/accessibility/accessibility_e
 import "frameworks/proto_logging/stats/enums/stats/enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/hdmi/enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/intelligence/enums.proto";
-import "frameworks/proto_logging/stats/enums/stats/launcher/launcher.proto";
 import "frameworks/proto_logging/stats/enums/stats/location/location_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/mediametrics/mediametrics.proto";
 import "frameworks/proto_logging/stats/enums/stats/mediaprovider/mediaprovider_enums.proto";
@@ -105,6 +115,9 @@ import "frameworks/proto_logging/stats/enums/wifi/enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/textclassifier/textclassifier_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/otaupdate/updateengine_enums.proto";
 import "frameworks/proto_logging/stats/message/mediametrics_message.proto";
+import "frameworks/proto_logging/stats/atoms/devicelogs/device_logs_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/wearservices/wearservices_atoms.proto";
+import "frameworks/proto_logging/stats/atoms/wear/media/wear_media_atoms.proto";
 
 /**
  * The primary atom class. This message defines all of the available
@@ -126,7 +139,8 @@ message Atom {
         BleScanStateChanged ble_scan_state_changed = 2
                 [(module) = "bluetooth", (module) = "statsdtest"];
         ProcessStateChanged process_state_changed = 3 [(module) = "framework", deprecated = true];
-        BleScanResultReceived ble_scan_result_received = 4 [(module) = "bluetooth"];
+        BleScanResultReceived ble_scan_result_received = 4
+            [(module) = "bluetooth", (module) = "statsdtest"];
         SensorStateChanged sensor_state_changed =
                 5 [(module) = "framework", (module) = "statsdtest"];
         gps.GpsScanStateChanged gps_scan_state_changed = 6 [(module) = "framework"];
@@ -148,7 +162,7 @@ message Atom {
         ExcessiveCpuUsageReported excessive_cpu_usage_reported = 16 [(module) = "framework"];
         CachedKillReported cached_kill_reported = 17 [(module) = "framework"];
         ProcessMemoryStatReported process_memory_stat_reported = 18 [(module) = "framework"];
-        LauncherUIChanged launcher_event = 19 [(module) = "sysui"];
+        sysui.LauncherUIChanged launcher_event = 19 [(module) = "sysui"];
         BatterySaverModeStateChanged battery_saver_mode_state_changed =
                 20 [(module) = "framework", (module) = "statsdtest"];
         DeviceIdleModeStateChanged device_idle_mode_state_changed = 21 [(module) = "framework"];
@@ -204,9 +218,10 @@ message Atom {
                 = 60 [(module) = "framework"];
         CallStateChanged call_state_changed =
                 61 [(module) = "telecom", (truncate_timestamp) = true];
-        KeyguardStateChanged keyguard_state_changed = 62 [(module) = "sysui"];
-        KeyguardBouncerStateChanged keyguard_bouncer_state_changed = 63 [(module) = "sysui"];
-        KeyguardBouncerPasswordEntered keyguard_bouncer_password_entered = 64 [(module) = "sysui"];
+        sysui.KeyguardStateChanged keyguard_state_changed = 62 [(module) = "sysui"];
+        sysui.KeyguardBouncerStateChanged keyguard_bouncer_state_changed = 63 [(module) = "sysui"];
+        sysui.KeyguardBouncerPasswordEntered keyguard_bouncer_password_entered =
+                64 [(module) = "sysui"];
         AppDied app_died = 65 [(module) = "framework"];
         ResourceConfigurationChanged resource_configuration_changed = 66 [(module) = "framework"];
         BluetoothEnabledStateChanged bluetooth_enabled_state_changed = 67 [(module) = "framework"];
@@ -356,9 +371,11 @@ message Atom {
         DeviceIdentifierAccessDenied device_identifier_access_denied =
                 172 [(module) = "telephony_common"];
         BubbleDeveloperErrorReported bubble_developer_error_reported = 173 [(module) = "framework"];
-        AssistGestureStageReported assist_gesture_stage_reported = 174 [(module) = "sysui"];
-        AssistGestureFeedbackReported assist_gesture_feedback_reported = 175 [(module) = "sysui"];
-        AssistGestureProgressReported assist_gesture_progress_reported = 176 [(module) = "sysui"];
+        sysui.AssistGestureStageReported assist_gesture_stage_reported = 174 [(module) = "sysui"];
+        sysui.AssistGestureFeedbackReported assist_gesture_feedback_reported =
+                175 [(module) = "sysui"];
+        sysui.AssistGestureProgressReported assist_gesture_progress_reported =
+                176 [(module) = "sysui"];
         TouchGestureClassified touch_gesture_classified = 177 [(module) = "framework"];
         HiddenApiUsed hidden_api_used = 178 [(module) = "framework"];
         StyleUIChanged style_ui_changed = 179 [(module) = "sysui", (module) = "wallpaper"];
@@ -433,7 +450,7 @@ message Atom {
         ConversationActionsEvent conversation_actions_event = 221  [(module) = "textclassifier"];
         LanguageDetectionEvent language_detection_event = 222  [(module) = "textclassifier"];
         ExclusionRectStateChanged exclusion_rect_state_changed = 223 [(module) = "framework"];
-        BackGesture back_gesture_reported_reported = 224 [(module) = "sysui"];
+        sysui.BackGesture back_gesture_reported_reported = 224 [(module) = "sysui"];
         UpdateEngineUpdateAttemptReported update_engine_update_attempt_reported =
                 225 [(module) = "update_engine"];
         UpdateEngineSuccessfulUpdateReported update_engine_successful_update_reported =
@@ -459,7 +476,7 @@ message Atom {
         BootTimeEventErrorCode boot_time_event_error_code_reported = 242 [(module) = "framework"];
         UserspaceRebootReported userspace_reboot_reported = 243 [(module) = "framework"];
         NotificationReported notification_reported = 244 [(module) = "framework"];
-        NotificationPanelReported notification_panel_reported = 245 [(module) = "sysui"];
+        sysui.NotificationPanelReported notification_panel_reported = 245 [(module) = "sysui"];
         NotificationChannelModified notification_channel_modified = 246 [(module) = "framework"];
         IntegrityCheckResultReported integrity_check_result_reported = 247 [(module) = "framework"];
         IntegrityRulesPushed integrity_rules_pushed = 248 [(module) = "framework"];
@@ -485,7 +502,7 @@ message Atom {
             (module) = "mediaprovider"
         ];
         TvSettingsUIInteracted tvsettings_ui_interacted = 261 [(module) = "tv_settings"];
-        LauncherStaticLayout launcher_snapshot = 262 [(module) = "sysui"];
+        sysui.LauncherStaticLayout launcher_snapshot = 262 [(module) = "sysui"];
         PackageInstallerV2Reported package_installer_v2_reported = 263 [(module) = "framework"];
         UserLifecycleJourneyReported user_lifecycle_journey_reported = 264 [(module) = "framework"];
         UserLifecycleEventOccurred user_lifecycle_event_occurred = 265 [(module) = "framework"];
@@ -507,7 +524,7 @@ message Atom {
         AudioPowerUsageDataReported audio_power_usage_data_reported =
             275 [(module) = "media_metrics"];
         TvTunerStateChanged tv_tuner_state_changed = 276 [(module) = "framework"];
-        MediaOutputOpSwitchReported mediaoutput_op_switch_reported =
+        sysui.MediaOutputOpSwitchReported mediaoutput_op_switch_reported =
             277 [(module) = "sysui"];
         CellBroadcastMessageFiltered cb_message_filtered =
             278 [(module) = "cellbroadcast"];
@@ -550,7 +567,7 @@ message Atom {
         KeystoreKeyEventReported keystore_key_event_reported = 302;
         NetworkTetheringReported  network_tethering_reported =
             303 [(module) = "network_tethering"];
-        ImeTouchReported ime_touch_reported = 304 [(module) = "sysui"];
+        sysui.ImeTouchReported ime_touch_reported = 304 [(module) = "sysui"];
         UIInteractionFrameInfoReported ui_interaction_frame_info_reported =
             305 [(module) = "framework"];
         UIActionLatencyReported ui_action_latency_reported = 306 [(module) = "framework"];
@@ -580,7 +597,7 @@ message Atom {
         PerfettoTrigger perfetto_trigger = 329 [(module) = "perfetto"];
         TranscodingData transcoding_data = 330 [(module) = "mediaprovider"];
         ImsServiceEntitlementUpdated ims_service_entitlement_updated = 331 [(module) = "imsentitlement"];
-        ArtDatumReported art_datum_reported = 332 [(module) = "art"];
+        art.ArtDatumReported art_datum_reported = 332 [(module) = "art"];
         DeviceRotated device_rotated = 333 [(module) = "framework"];
         SimSpecificSettingsRestored sim_specific_settings_restored = 334
             [(module) = "telephony"];
@@ -605,10 +622,10 @@ message Atom {
             346 [(module) = "framework"];
         AppSearchCallStatsReported app_search_call_stats_reported = 347 [(module) = "appsearch"];
         AppSearchPutDocumentStatsReported app_search_put_document_stats_reported = 348 [(module) = "appsearch"];
-        DeviceControlChanged device_control_changed = 349 [(module) = "sysui"];
+        sysui.DeviceControlChanged device_control_changed = 349 [(module) = "sysui"];
         DeviceStateChanged device_state_changed = 350 [(module) = "framework"];
         InputDeviceRegistered inputdevice_registered = 351 [(module) = "framework"];
-        SmartSpaceCardReported smartspace_card_reported = 352 [(module) = "sysui"];
+        sysui.SmartSpaceCardReported smartspace_card_reported = 352 [(module) = "sysui"];
         AuthPromptAuthenticateInvoked auth_prompt_authenticate_invoked = 353 [(module) = "framework"];
         AuthManagerCanAuthenticateInvoked auth_manager_can_authenticate_invoked = 354 [(module) = "framework"];
         AuthEnrollActionInvoked auth_enroll_action_invoked = 355 [(module) = "framework"];
@@ -621,7 +638,7 @@ message Atom {
         FdtrackEventOccurred fdtrack_event_occurred = 364 [(module) = "framework"];
         TimeoutAutoExtendedReported timeout_auto_extended_reported = 365
             [(module) = "framework"];
-        OdrefreshReported odrefresh_reported = 366 [(module) = "art"];
+        art.OdrefreshReported odrefresh_reported = 366 [(module) = "art"];
         AlarmBatchDelivered alarm_batch_delivered = 367 [(module) = "framework"];
         AlarmScheduled alarm_scheduled = 368 [(module) = "framework"];
         CarWatchdogIoOveruseStatsReported car_watchdog_io_overuse_stats_reported = 369 [(module) = "car"];
@@ -651,7 +668,8 @@ message Atom {
             390 [(module) = "bluetooth"];
         BluetoothLeBatchScanReportDelay bluetooth_le_batch_scan_report_delay =
             392 [(module) = "bluetooth"];
-        AccessibilityFloatingMenuUIChanged accessibility_floating_menu_ui_changed = 393 [(module) = "sysui"];
+        sysui.AccessibilityFloatingMenuUIChanged accessibility_floating_menu_ui_changed =
+            393 [(module) = "sysui"];
         NeuralNetworksCompilationCompleted neuralnetworks_compilation_completed = 394
             [(module) = "neuralnetworks"];
         NeuralNetworksExecutionCompleted neuralnetworks_execution_completed = 395
@@ -693,7 +711,7 @@ message Atom {
         TracingServiceReportEvent tracing_service_report_event = 424 [(module) = "framework"];
         MediametricsAudioRecordStatusReported mediametrics_audiorecordstatus_reported =
             425 [(module) = "media_metrics"];
-        LauncherLatency launcher_latency = 426 [(module) = "sysui"];
+        sysui.LauncherLatency launcher_latency = 426 [(module) = "sysui"];
         DropboxEntryDropped dropbox_entry_dropped = 427 [(module) = "framework"];
         WifiP2pConnectionReported wifi_p2p_connection_reported = 428 [(module) = "wifi"];
         GameStateChanged game_state_changed = 429 [(module) = "framework"];
@@ -727,7 +745,7 @@ message Atom {
         LeAudioConnectionSessionReported le_audio_connection_session_reported = 447 [(module) = "bluetooth"];
         LeAudioBroadcastSessionReported le_audio_broadcast_session_reported = 448 [(module) = "bluetooth"];
         DreamUiEventReported dream_ui_event_reported = 449 [(module) = "framework"];
-        TaskManagerEventReported task_manager_event_reported = 450 [(module) = "sysui"];
+        sysui.TaskManagerEventReported task_manager_event_reported = 450 [(module) = "sysui"];
         CdmAssociationAction cdm_association_action = 451 [(module) = "framework"];
         MagnificationTripleTapAndHoldActivatedSessionReported magnification_triple_tap_and_hold_activated_session_reported =
             452 [(module) = "framework"];
@@ -745,8 +763,9 @@ message Atom {
         RemoteKeyProvisioningAttempt remote_key_provisioning_attempt = 463 [(module) = "remoteprovisioner"];
         RemoteKeyProvisioningNetworkInfo remote_key_provisioning_network_info = 464 [(module) = "remoteprovisioner"];
         RemoteKeyProvisioningTiming remote_key_provisioning_timing = 465 [(module) = "remoteprovisioner"];
-        MediaOutputOpInteractionReported mediaoutput_op_interaction_report = 466 [(module) = "sysui"];
-        BackgroundDexoptJobEnded background_dexopt_job_ended = 467 [(module) = "art"];
+        sysui.MediaOutputOpInteractionReported mediaoutput_op_interaction_report =
+            466 [(module) = "sysui"];
+        art.BackgroundDexoptJobEnded background_dexopt_job_ended = 467 [(module) = "art"];
         SyncExemptionOccurred sync_exemption_occurred = 468 [(module) = "framework"];
         AutofillPresentationEventReported autofill_presentation_event_reported = 469 [(module) = "framework"];
         DockStateChanged dock_state_changed = 470 [(module) = "framework"];
@@ -820,7 +839,7 @@ message Atom {
         DefaultNetworkRematchInfo default_network_rematch_info = 525 [(module) = "connectivity"];
         NetworkSelectionPerformance network_selection_performance = 526 [(module) = "connectivity"];
         NetworkNsdReported network_nsd_reported = 527 [(module) = "connectivity"];
-        ExpressEventReported express_event_reported = 528 [(module) = "framework", (module) = "expresslog"];
+        expresslog.ExpressEventReported express_event_reported = 528 [(module) = "framework", (module) = "expresslog"];
         BluetoothDisconnectionReasonReported bluetooth_disconnection_reason_reported = 529 [(module) = "bluetooth"];
         BluetoothLocalVersionsReported bluetooth_local_versions_reported = 530 [(module) = "bluetooth"];
         BluetoothRemoteSupportedFeaturesReported bluetooth_remote_supported_features_reported = 531 [(module) = "bluetooth"];
@@ -857,12 +876,12 @@ message Atom {
             package_manager_apps_filter_cache_build_reported = 545 [(module) = "framework"];
         PackageManagerAppsFilterCacheUpdateReported
             package_manager_apps_filter_cache_update_reported = 546 [(module) = "framework"];
-        LauncherImpressionEvent launcher_impression_event = 547 [(module) = "sysui"];
-        OdsignReported odsign_reported = 548 [(module) = "art"];
+        sysui.LauncherImpressionEvent launcher_impression_event = 547 [(module) = "sysui"];
+        art.OdsignReported odsign_reported = 548 [(module) = "art"];
         WearMediaOutputSwitcherAllDevicesScanLatency
             wear_media_output_switcher_all_devices_scan_latency =
                 549 [(module) = "MediaOutputSwitcher"];
-        ArtDeviceDatumReported art_device_datum_reported = 550 [(module) = "art"];
+        art.ArtDeviceDatumReported art_device_datum_reported = 550 [(module) = "art"];
         WsWatchFaceEdited ws_watch_face_edited = 551 [(module) = "wearservices"];
         WsWatchFaceFavouriteActionReported ws_watch_face_favorite_action_reported = 552 [(module) = "wearservices"];
         WsWatchFaceSetActionReported ws_watch_face_set_action_reported = 553 [(module) = "wearservices"];
@@ -877,14 +896,14 @@ message Atom {
         NfcReaderConflictOccurred nfc_reader_conflict_occurred = 562 [(module) = "nfc"];
         WsTileListChanged ws_tile_list_changed = 563 [(module) = "wearservices"];
         GetTypeAccessedWithoutPermission get_type_accessed_without_permission = 564[(module) = "framework"];
-        ArtDatumDeltaReported art_datum_delta_reported = 565 [(module) = "art"];
+        art.ArtDatumDeltaReported art_datum_delta_reported = 565 [(module) = "art"];
         MobileBundledAppInfoGathered mobile_bundled_app_info_gathered = 566 [(module) = "framework"];
         WsWatchFaceComplicationSetChanged ws_watch_face_complication_set_changed = 567 [(module) = "wearservices"];
-        MediaDrmCreated media_drm_created = 568 [(module) = "media_metrics"];
-        MediaDrmErrored media_drm_errored = 569 [(module) = "media_metrics"];
-        MediaDrmSessionOpened media_drm_session_opened = 570
+        media.MediaDrmCreated media_drm_created = 568 [(module) = "media_metrics"];
+        media.MediaDrmErrored media_drm_errored = 569 [(module) = "media_metrics"];
+        media.MediaDrmSessionOpened media_drm_session_opened = 570
             [(module) = "media_metrics"];
-        MediaDrmSessionClosed media_drm_session_closed = 571
+        media.MediaDrmSessionClosed media_drm_session_closed = 571
             [(module) = "media_metrics"];
         UserSelectedResolution user_selected_resolution = 572 [(module) = "settings"];
         UnsafeIntentEventReported unsafe_intent_event_reported = 573 [(module) = "framework"];
@@ -900,16 +919,72 @@ message Atom {
         view.inputmethod.ImeRequestFinished ime_request_finished = 581 [(module) = "framework"];
         usb.UsbComplianceWarningsReported usb_compliance_warnings_reported = 582 [(module) = "framework"];
         locale.AppSupportedLocalesChanged app_supported_locales_changed = 583 [(module) = "framework"];
-        // StatsdStats tracks platform atoms with ids upto 750.
+        grammaticalinflection.ApplicationGrammaticalInflectionChanged grammatical_inflection_changed = 584 [(module) = "framework"];
+        credentials.CredentialManagerApiCalled credential_manager_api_called = 585 [(module) = "framework"];
+        providers.mediaprovider.MediaProviderVolumeRecoveryReported
+            media_provider_volume_recovery_reported = 586 [(module) = "mediaprovider"];
+        hardware.biometrics.BiometricPropertiesCollected
+            biometric_properties_collected = 587 [(module) = "framework"];
+        kernel.KernelWakeupAttributed kernel_wakeup_attributed = 588 [(module) = "framework"];
+        display.ScreenStateChangedV2 screen_state_changed_v2 = 589 [(module) = "framework"];
+        wearservices.WsBackupActionReported ws_backup_action_reported = 590
+            [(module) = "wearservices"];
+        wearservices.WsRestoreActionReported ws_restore_action_reported = 591
+            [(module) = "wearservices"];
+        devicelogs.DeviceLogAccessEventReported device_log_access_event_reported = 592 [(module) = "sysui"];
+        expresslog.ExpressHistogramSampleReported express_histogram_sample_reported = 593 [(module) = "framework", (module) = "expresslog"];
+        wear.media.MediaSessionUpdated media_session_updated = 594 [(module) = "wearmedia"];
+        wearsysui.WearOobeStateChanged wear_oobe_state_changed = 595 [(module) = "framework"];
+        wearservices.WsNotificationUpdated ws_notification_updated = 596
+            [(module) = "wearservices"];
+        display.ScreenBrightnessChangedV2 screen_brightness_changed_v2 = 597 [(module) = "framework"];
+        corenetworking.connectivity.NetworkValidationFailureStatsDailyReported
+            network_validation_failure_stats_daily_reported = 601 [(module) = "connectivity"];
+        wearservices.WsComplicationTapped ws_complication_tapped = 602 [(module) = "wearservices"];
+        autofill.AutofillUiEventReported autofill_ui_event_reported = 603 [(module) = "framework"];
+        autofill.AutofillFillRequestReported autofill_fill_request_reported = 604 [(module) = "framework"];
+        autofill.AutofillFillResponseReported autofill_fill_response_reported = 605 [(module) = "framework"];
+        autofill.AutofillSaveEventReported autofill_save_event_reported = 606 [(module) = "framework"];
+        autofill.AutofillSessionCommitted autofill_session_committed = 607 [(module) = "framework"];
+        wearservices.WsWearTimeSession ws_wear_time_session = 610 [(module) = "wearservices"];
+        // StatsdStats tracks platform atoms with ids up to 750.
         // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
     }
 
     // Pushed atom extensions.
-    // The atom definitions are under atoms/<feature>/<feature>_atoms.proto
+    // The atom definitions are under atoms/<feature>/<feature>_extension_atoms.proto
+    extensions 598; // AdServicesBackCompatGetTopicsReported ad_services_back_compat_get_topics_reported
+    extensions 599; // AdServicesBackCompatEpochComputationClassifierReported ad_services_back_compat_epoch_computation_classifier_reported
+    extensions 600; // MediaCodecReclaimRequestCompleted media_codec_reclaim_request_completed
+    extensions 608; // MediaActionReported media_action_reported
+    extensions 609; // MediaControlsLaunched media_controls_launched
+    extensions 611; // LockscreenShortcutSelected lockscreen_shortcut_selected
+    extensions 612; // LockscreenShortcutTriggered lockscreen_shortcut_triggered
+    extensions 613; // BluetoothHashedDeviceNameReported bluetooth_hashed_device_name_reported
+    extensions 614; // BluetoothL2capCocClientConnection bluetooth_l2cap_coc_client_connection
+    extensions 615; // BluetoothL2capCocServerConnection bluetooth_l2cap_coc_server_connection
+    extensions 616; // HealthConnectApiCalled health_connect_api_called
+    extensions 617; // HealthConnectUsageStats health_usage_stats
+    extensions 618; // HealthConnectStorageStats health_connect_storage_stats
+    extensions 619; // WearAdaptiveSuspendStatsReported wear_adaptive_suspend_stats_reported
+    extensions 620; // WearPowerAnomalyServiceOperationalStatsReported wear_power_anomaly_service_operational_stats_reported
+    extensions 621; // WearPowerAnomalyServiceEventStatsReported wear_power_anomaly_service_event_stats_reported
+    extensions 622; // SettingsSpaReported settings_spa_reported
+    extensions 623; // HealthConnectUiImpression health_connect_ui_impression
+    extensions 624; // HealthConnectUiInteraction health_connect_ui_interaction
+    extensions 625; // HealthConnectAppOpenedReported health_connect_app_opened_reported
+    extensions 626; // WsIncomingCallActionReported ws_incoming_call_action_reported
+    extensions 627; // WsCallDisconnectionReported ws_call_disconnection_reported
+    extensions 628; // WsCallDurationReported ws_call_duration_reported
+    extensions 629; // WsCallUserExperienceLatencyReported ws_call_user_experience_latency_reported
+    extensions 630; // WsCallInteractionReported ws_call_interaction_reported
+    extensions 631; // FullScreenIntentLaunched full_screen_intent_launched
+    extensions 632; // BalAllowed bal_allowed
+    extensions 633; // EmergencyStateChanged emergency_state_changed
     extensions 9999; // Atom9999 atom_9999
 
     // Pulled events will start at field 10000.
-    // Next: 10175
+    // Next: 10177
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1025,7 +1100,7 @@ message Atom {
         ProcessDmabufMemory process_dmabuf_memory = 10105 [(module) = "framework"];
         PendingAlarmInfo pending_alarm_info = 10106 [(module) = "framework"];
         UserLevelHibernatedApps user_level_hibernated_apps = 10107 [(module) = "framework"];
-        LauncherLayoutSnapshot launcher_layout_snapshot = 10108
+        sysui.LauncherLayoutSnapshot launcher_layout_snapshot = 10108
             [(module) = "sysui"];
         GlobalHibernatedApps global_hibernated_apps = 10109 [(module) = "framework"];
         InputEventLatencySketch input_event_latency_sketch = 10110 [(module) = "input"];
@@ -1115,11 +1190,13 @@ message Atom {
         ProcessState process_state = 10171 [(module) = "framework"];
         ProcessAssociation process_association = 10172 [(module) = "framework"];
         adpf.ADPFSystemComponentInfo adpf_system_component_info = 10173 [(module) = "framework"];
-        NotificationMemoryUse notification_memory_use = 10174 [(module) = "sysui"];
+        sysui.NotificationMemoryUse notification_memory_use = 10174 [(module) = "sysui"];
+        display.HdrCapabilities hdr_capabilities = 10175 [(module) = "framework"];
+        WsFavouriteWatchFaceListSnapshot ws_favourite_watch_face_list_snapshot = 10176 [(module) = "wearservices"];
     }
 
     // Pulled atom extensions.
-    // The atom definitions are under atoms/<feature>/<feature>_atoms.proto
+    // The atom definitions are under atoms/<feature>/<feature>_extension_atoms.proto
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -1272,6 +1349,7 @@ message ActivityActionBlocked {
     optional Action action = 10;
     optional int32 version = 11;
     optional bool multi_window = 12;
+    optional int32 bal_code = 13;
 }
 
 /**
@@ -1516,6 +1594,12 @@ message WifiConnectionResultReported {
         FAILURE_NETWORK_DISCONNECTION = 6;
         FAILURE_ROAM_TIMEOUT = 7;
         FAILURE_WRONG_PASSWORD = 8;
+        FAILURE_CONNECT_NETWORK_FAILED = 9;
+        FAILURE_NEW_CONNECTION_ATTEMPT = 10;
+        FAILURE_REDUNDANT_CONNECTION_ATTEMPT = 11;
+        FAILURE_NETWORK_NOT_FOUND = 12;
+        FAILURE_NO_RESPONSE = 13;
+        FAILURE_OTHERS = 14;
     }
 
     enum Trigger {
@@ -2572,81 +2656,30 @@ message CallStateChanged {
     // True if call is external. External calls are calls on connected Wear
     // devices but show up in Telecom so the user can pull them onto the device.
     optional bool external_call = 4;
-}
 
-/**
- * Logs keyguard state. The keyguard is the lock screen.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarKeyguardViewManager.java
- */
-message KeyguardStateChanged {
-    enum State {
-        UNKNOWN = 0;
-        // The keyguard is hidden when the phone is unlocked.
-        HIDDEN = 1;
-        // The keyguard is shown when the phone is locked (screen turns off).
-        SHOWN= 2;
-        // The keyguard is occluded when something is overlaying the keyguard.
-        // Eg. Opening the camera while on the lock screen.
-        OCCLUDED = 3;
-    }
-    optional State state = 1;
-}
+    // True if call is emergency call.
+    optional bool emergency_call = 5;
 
-/**
- * Logs keyguard bouncer state. The bouncer is a part of the keyguard, and
- * prompts the user to enter a password (pattern, pin, etc).
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
- */
+    // UID of the package that has initiated the call.
+    optional int32 uid = 6 [(is_uid) = true];
 
-message KeyguardBouncerStateChanged {
-    enum State {
-        UNKNOWN = 0;
-        // Bouncer is hidden, either as a result of successfully entering the
-        // password, screen timing out, or user going back to lock screen.
-        HIDDEN = 1;
-        // The user is being prompted to enter the password and the keyguard is NOT in one
-        // handed mode.
-        SHOWN = 2;
-        // The user is being prompted to enter the password and the keyguard shows in one
-        // handed mode and left aligned.
-        SHOWN_LEFT = 3;
-        // The user is being prompted to enter the password and the keyguard shows in one
-        // handed mode and right aligned.
-        SHOWN_RIGHT = 4;
-        // The keyguard switches to the left side while it is in one handed mode.
-        SWITCH_LEFT = 5;
-        // The keyguard switches to the right side while it is in one handed mode.
-        SWITCH_RIGHT = 6;
-    }
-    optional State state = 1;
-}
+    // Elapsed time between CALL_STATE_ACTIVE to CALL_STATE_DISCONNECTED.
+    // This value is only applicable when the call_state is DISCONNECTED,
+    // 0 otherwise.
+    optional int32 duration_seconds = 7;
 
-/**
- * Logs the result of entering a password into the keyguard bouncer.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/keyguard/KeyguardSecurityContainer.java
- */
-message KeyguardBouncerPasswordEntered {
-    enum BouncerResult {
-        UNKNOWN = 0;
-        // The password entered was incorrect.
-        FAILURE = 1;
-        // The password entered was correct.
-        SUCCESS = 2;
-    }
-    optional BouncerResult result = 1;
+    // Number of all existing calls when this call is created.
+    optional int32 existing_call_count = 8;
 
-    enum BouncerSide {
-        DEFAULT = 0;
-        LEFT = 1;
-        RIGHT = 2;
-    }
-    optional BouncerSide side = 2;
+    // Number of existing calls held by this call.
+    // This value is set after a call is actually held, 0 otherwise.
+    optional int32 held_call_count = 9;
+
+    // The reason the call hasn't been started by device condition.
+    // This value is only applicable when the call_state is DISCONNECTED,
+    // and should always be NONE if the call_state is not DISCONNECTED.
+    // From frameworks/base/core/proto/android/telecomm/enums.proto.
+    optional android.telecom.CallFailureCauseEnum start_fail_cause = 10;
 }
 
 /*
@@ -4310,39 +4343,6 @@ message PhoneStateChanged {
     optional State state = 1;
 }
 
-message BackGesture {
-    enum BackType {
-        DEFAULT_BACK_TYPE = 0;
-        COMPLETED = 1;
-        COMPLETED_REJECTED = 2; // successful because coming from rejected area
-        INCOMPLETE_EXCLUDED = 3; // would have been successful but in the exclusion area
-        INCOMPLETE = 4;  // Unsuccessful, for reasons other than below.
-        INCOMPLETE_FAR_FROM_EDGE = 5;  // Unsuccessful, far from the edge.
-        INCOMPLETE_MULTI_TOUCH = 6;  // Unsuccessful, multi touch.
-        INCOMPLETE_LONG_PRESS = 7;  // Unsuccessful, long press.
-        INCOMPLETE_VERTICAL_MOVE = 8;  // Unsuccessful, move vertically.
-    }
-    optional BackType type = 1;
-
-    optional int32 y_coordinate = 2 [deprecated = true]; // y coordinate for ACTION_DOWN event
-    optional int32 start_x = 4;  // X coordinate for ACTION_DOWN event.
-    optional int32 start_y = 5;  // Y coordinate for ACTION_DOWN event.
-    optional int32 end_x = 6;   // X coordinate for ACTION_MOVE event.
-    optional int32 end_y = 7;  // Y coordinate for ACTION_MOVE event.
-    optional int32 left_boundary = 8;  // left edge width + left inset
-    optional int32 right_boundary = 9;  // screen width - (right edge width + right inset)
-    // The score between 0 and 1 which is the prediction output for the Back Gesture model.
-    optional float ml_model_score = 10;
-    optional string package_name = 11;  // The name of the top 100 most used package by all users.
-
-    enum WindowHorizontalLocation {
-        DEFAULT_LOCATION = 0;
-        LEFT = 1;
-        RIGHT = 2;
-    }
-    optional WindowHorizontalLocation x_location = 3 [deprecated = true];
-}
-
 message ExclusionRectStateChanged {
     optional string component_name = 1;    // if not available, simply packageName
     optional int32 requested_height = 2;   // px
@@ -4357,310 +4357,6 @@ message ExclusionRectStateChanged {
     optional bool landscape = 5;
     optional bool splitscreen = 6 [deprecated = true];
     optional int32 duration_millis = 7;
-}
-
-/**
- * Logs when IME is on.
- *
- * Logged from: /packages/SystemUI/src/com/android/systemui/
-                statusbar/phone/NavigationBarView.java
- *
- */
-message ImeTouchReported {
-    optional int32 x_coordinate = 1;  // X coordinate for ACTION_DOWN event.
-    optional int32 y_coordinate = 2;  // Y coordinate for ACTION_DOWN event.
-}
-
-/**
- * Logs when Launcher (HomeScreen) UI has changed or was interacted.
- *
- * Logged from:
- *   packages/apps/Launcher3
- */
-message LauncherUIChanged {
-    optional android.stats.launcher.LauncherAction action = 1 [deprecated = true];
-    optional android.stats.launcher.LauncherState src_state = 2;
-    optional android.stats.launcher.LauncherState dst_state = 3;
-    optional android.stats.launcher.LauncherExtension extension = 4 [(log_mode) = MODE_BYTES, deprecated = true];
-    optional bool is_swipe_up_enabled = 5 [deprecated = true];
-
-    // The event id (e.g., app launch, drag and drop, long press)
-    optional int32 event_id = 6;
-    // The event's source or target id (e.g., icon, task, button)
-    optional int32 target_id = 7;
-    // If the target needs to be tracked, use this id field
-    optional int32 instance_id = 8;
-    optional int32 uid = 9 [(is_uid) = true];
-    optional string package_name = 10;
-    optional string component_name = 11;
-
-    // (x, y) coordinate and the index information of the target on the container
-    optional int32 grid_x = 12 [default = -1];
-    optional int32 grid_y = 13 [default = -1];
-    optional int32 page_id = 14 [default = -2];
-
-    // e.g., folder icon's (x, y) location and index information on the workspace
-    optional int32 grid_x_parent = 15 [default = -1];
-    optional int32 grid_y_parent = 16 [default = -1];
-    optional int32 page_id_parent = 17 [default = -2];
-
-    // e.g., SEARCHBOX_ALLAPPS, FOLDER_WORKSPACE
-    optional int32 hierarchy = 18;
-
-    optional bool is_work_profile = 19;
-
-    // Used to store the predicted rank of the target
-    optional int32 rank = 20 [default = -1];
-
-    // e.g., folderLabelState can be captured in the following two fields
-    optional int32 from_state = 21;
-    optional int32 to_state = 22;
-
-    // e.g., autofilled or suggested texts that are not user entered
-    optional string edittext = 23;
-
-    // e.g., number of contents inside a container (e.g., icons inside a folder)
-    optional int32 cardinality = 24;
-
-    // Used to store features of the target (e.g. widget is reconfigurable, etc)
-    optional int32 features = 25;
-
-    // Used to store on-device search related features of the target
-    // (e.g. spell-corrected query etc)
-    optional int32 search_attributes = 26;
-
-    // List of attributes attached to the event.
-    optional LauncherAttributes attributes = 27 [(log_mode) = MODE_BYTES];
-}
-
-message LauncherAttributes{
-
-  // Integer value of item attribute enum
-  // (e.g. SUGGESTED_LABEL, ALL_APPS_SEARCH_RESULT_SETTING etc)
-  repeated int32 item_attributes = 1;
-}
-
-message SmartSpaceCardReported {
-    // Different SmartSpace cards.
-    // DEPRECATED CardType enum. Use SmartspaceTarget.mFeatureType, which matches the list from:
-    // google3/java/com/google/android/apps/miphone/aiai/echo/smartspace/Constants.kt
-    enum CardType {
-        option deprecated = true;
-        UNKNOWN_CARD = 0;
-        COMMUTE = 1;
-        CALENDAR = 2;
-        FLIGHT = 3;
-        WEATHER = 4;
-        WEATHER_ALERT = 5;
-        AT_A_STORE_SHOPPING_LIST = 6;
-        AT_A_STORE_LOYALTY_CARD = 7;
-        HEADPHONE_RESUME_MEDIA = 8;
-        HEADPHONE_MEDIA_RECOMMENDATIONS = 9;
-        TIMER = 10;
-        STOPWATCH = 11;
-        FITNESS_ACTIVITY = 12;
-        UPCOMING_REMINDER = 13;
-        UPCOMING_BEDTIME = 14;
-        TIME_TO_LEAVE = 15;
-        PACKAGE_DELIVERED = 16;
-        TIPS = 17;
-        DOORBELL = 18;
-        CROSS_DEVICE_TIMER = 19;
-    }
-
-    // The surface that SmartSpace card is shown.
-    enum DisplaySurface {
-        DEFAULT_SURFACE = 0;
-        HOMESCREEN = 1;
-        LOCKSCREEN = 2;
-        AOD = 3;
-        SHADE = 4;
-        DREAM_OVERLAY = 5;
-    }
-
-    // The event id (e.g., impression, click, longpress, dismiss)
-    optional int32 event_id = 1;
-    // Uniquely identifies a card. Should persist through updates.
-    optional int32 instance_id = 2;
-    // Uniquely identifies one of the possible types of the SmartSpace cards.
-    // Deprecated. Please read card_type_id instead.
-    optional CardType card_type = 3 [deprecated = true];
-    // Location of the card when the event occurred.
-    optional DisplaySurface display_surface = 4;
-    // The position of the card in the carousel when the event occurred.
-    optional int32 rank = 5;
-    // The number of cards shown to the user.
-    optional int32 cardinality = 6;
-    // Uniquely identifies one of the possible types of the SmartSpace cards.
-    // To replace card_type. See go/smartspace-aster-metrics#card-type-id.
-    optional int32 card_type_id = 7;
-    // The app that the Smartspace card is tied to.
-    optional int32 uid = 8 [(is_uid) = true];
-    // This represents the interacted subaction for the given card.
-    optional int32 interacted_subcard_rank = 9;
-    // This represents the number of displayed subactions on the given card when a subaction click
-    // occurred.
-    optional int32 interacted_subcard_cardinality = 10;
-    // The time it takes in ms from smartspace target is created to sysui receives
-    // the target.
-    optional int32 received_latency_millis = 11;
-    // The sub cards.
-    optional SmartSpaceSubcards subcards_info = 12 [(log_mode) = MODE_BYTES];
-    // Holds all the dimensions for this event. See go/ss-dimensional-logging for details.
-    optional SmartspaceCardDimensionalInfo dimensional_info = 13 [(log_mode) = MODE_BYTES];
-}
-
-// Holds all the dimensions tied to a Smartspace event.
-message SmartspaceCardDimensionalInfo {
-    repeated SmartspaceFeatureDimension feature_dimensions = 1;
-}
-
-message SmartspaceFeatureDimension {
-    // This maps to an enum value in Android System Intelligence.
-    optional int32 feature_dimension_id = 1;
-
-    // The value for this dimension.
-    optional int32 feature_dimension_value = 2;
-}
-
-/**
- * This message represents information about any SmartSpace subcards.
- * Logged from
- *   vendor/unbundled_google/packages/SystemUIGoogle/bcsmartspace/src/com/google/android/systemui/smartspace/BcSmartspaceLogger.java
- *   vendor/unbundled_google/packages/NexusLauncher/src/com/google/android/apps/nexuslauncher/qsb/SmartspaceViewContainer.java
- * Next Tag: 3
- */
-message SmartSpaceSubcards {
-    // List of subcards.
-    repeated SmartSpaceCardMetadata subcards = 1;
-    // The index of the clicked subcard, if applicable.
-    // This index is 1 indexed as opposed to 0 indexed due to sint32 encoding
-    // limitation when using -1 as a default.
-    // Default will be 0 to denote that no subcard was clicked.
-    // Please note this has no information about whether the primary card was
-    // clicked or not. Basically if this has the value 0, just ignore this field.
-    optional int32 clicked_subcard_index = 2;
-}
-
-/**
- * This message represents metadata for a SmartSpace card.
- * Logged from
- *   vendor/unbundled_google/packages/SystemUIGoogle/bcsmartspace/src/com/google/android/systemui/smartspace/BcSmartspaceLogger.java
- *   vendor/unbundled_google/packages/NexusLauncher/src/com/google/android/apps/nexuslauncher/qsb/SmartspaceViewContainer.java
- * Next Tag: 3
- */
-message SmartSpaceCardMetadata {
-    // Uniquely identifies a card. Should persist through updates.
-    optional int32 instance_id = 1;
-    // The type of the card.
-    optional int32 card_type_id = 2;
-}
-
-/**
- * Used for snapshot of the HomeScreen UI elements
- *
- * Logged from:
- *   packages/apps/Launcher3
- */
-message LauncherStaticLayout {
-    // The event id (e.g., snapshot, drag and drop)
-    optional int32 event_id = 1;
-    // The event's source or target id (e.g., icon, shortcut, widget)
-    optional int32 target_id = 2;
-    // If the target needs to be tracked, use this id field
-    optional int32 instance_id = 3;
-    optional int32 uid = 4 [(is_uid) = true];
-    optional string package_name = 5;
-    optional string component_name = 6;
-
-    // (x, y) coordinate and the index information of the target on the container
-    optional int32 grid_x = 7 [default = -1];
-    optional int32 grid_y = 8 [default = -1];
-    optional int32 page_id = 9 [default = -2];
-
-    // e.g., folder icon's (x, y) location and index information on the workspace
-    // e.g., when used with widgets target, use these values for (span_x, span_y)
-    optional int32 grid_x_parent = 10 [default = -1];
-    optional int32 grid_y_parent = 11 [default = -1];
-    optional int32 page_id_parent = 12 [default = -2];
-
-    // UNKNOWN = 0
-    // HOTSEAT = 1
-    // WORKSPACE = 2
-    // FOLDER_HOTSEAT = 3
-    // FOLDER_WORKSPACE = 4
-    optional int32 hierarchy = 13;
-
-    optional bool is_work_profile = 14;
-
-    // e.g., PIN, WIDGET TRAY, APPS TRAY, PREDICTION
-    optional int32 origin = 15;
-
-    // e.g., number of icons inside a folder
-    optional int32 cardinality = 16;
-
-    // e.g., (x, y) span of the widget inside homescreen grid system
-    optional int32 span_x = 17 [default = 1];
-    optional int32 span_y = 18 [default = 1];
-
-    // Used to store features of the target (e.g. widget is reconfigurable, etc)
-    optional int32 features = 19;
-
-    // List of attributes attached to the event.
-    optional LauncherAttributes attributes = 20 [(log_mode) = MODE_BYTES];
-}
-
-/**
- * Used for logging launcher static elements using pulled atom.
- *
- * Logged from:
- *   packages/apps/Launcher3
- */
-message LauncherLayoutSnapshot {
-  // The event id (e.g., snapshot, drag and drop)
-  optional int32 event_id = 1;
-  // The event's source or target id (e.g., icon, shortcut, widget)
-  optional int32 item_id = 2;
-  // If the target needs to be tracked, use this id field
-  optional int32 instance_id = 3;
-  optional int32 uid = 4 [(is_uid) = true];
-  optional string package_name = 5;
-  optional string component_name = 6;
-
-  // (x, y) coordinate and the index information of the target on the container
-  optional int32 grid_x = 7 [default = -1];
-  optional int32 grid_y = 8 [default = -1];
-  optional int32 page_id = 9 [default = -2];
-
-  // e.g., folder icon's (x, y) location and index information on the workspace
-  // e.g., when used with widgets target, use these values for (span_x, span_y)
-  optional int32 grid_x_parent = 10 [default = -1];
-  optional int32 grid_y_parent = 11 [default = -1];
-  optional int32 page_id_parent = 12 [default = -2];
-
-  // UNKNOWN = 0
-  // HOTSEAT = 1
-  // WORKSPACE = 2
-  // FOLDER_HOTSEAT = 3
-  // FOLDER_WORKSPACE = 4
-  optional int32 container_id = 13;
-
-  optional bool is_work_profile = 14;
-
-  // e.g., PIN, WIDGET TRAY, APPS TRAY, PREDICTION
-  optional int32 attribute_id = 15;
-
-  // e.g., number of icons inside a folder
-  optional int32 cardinality = 16;
-
-  // e.g., (x, y) span of the widget inside homescreen grid system
-  optional int32 span_x = 17 [default = 1];
-  optional int32 span_y = 18 [default = 1];
-
-  // List of attributes attached to the event.
-  optional LauncherAttributes attributes = 19 [(log_mode) = MODE_BYTES];
-
-  optional bool is_kids_mode = 20;
 }
 
 /**
@@ -5406,6 +5102,9 @@ message AppStartOccurred {
 
     // The oom adj score of the launching activity prior to the launch.
     optional int32 process_oom_adj = 24;
+
+    // The stopped state (if any) the package was in before the launch
+    optional PackageStoppedState package_stopped_state = 25;
 }
 
 message AppStartCanceled {
@@ -6052,49 +5751,9 @@ message NotificationReported {
     optional bool is_foreground_service = 23;
     // Fields to know about the timeout for notifications.
     optional int64 timeout_millis = 24;
-}
 
-message Notification {
-    // The notifying app's uid and package.
-    optional int32 uid = 1 [(is_uid) = true];
-    optional string package_name = 2;
-    // A small system-assigned identifier for the notification.
-    optional int32 instance_id = 3;
-
-    // Grouping information.
-    optional int32 group_instance_id = 4;
-    optional bool is_group_summary = 5;
-
-    // The section of the shade that the notification is in.
-    // See SystemUI Notifications.proto.
-    enum NotificationSection {
-        SECTION_UNKNOWN = 0;
-        SECTION_HEADS_UP = 1;
-        SECTION_MEDIA_CONTROLS = 2;
-        SECTION_PEOPLE = 3;
-        SECTION_ALERTING = 4;
-        SECTION_SILENT = 5;
-        SECTION_FOREGROUND_SERVICE = 6;
-    }
-    optional NotificationSection section = 6;
-}
-
-message NotificationList {
-    repeated Notification notifications = 1;  // An ordered sequence of notifications.
-}
-
-/**
- * Reports a notification panel was displayed, e.g. from the lockscreen or status bar.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/
- */
-message NotificationPanelReported {
-    // The event_id (as for UiEventReported).
-    optional int32 event_id = 1;
-    optional int32 num_notifications = 2;
-    // The notifications in the panel, in the order that they appear there.
-    optional NotificationList notifications = 3 [(log_mode) = MODE_BYTES];
+    // Field for tracking whether the notification is non-dismissible
+    optional bool is_non_dismissible = 25;
 }
 
 /**
@@ -6123,53 +5782,6 @@ message NotificationChannelModified {
     optional bool is_conversation_demoted = 9;
     // whether this conversation is marked as being a priority
     optional bool is_conversation_priority = 10;
-}
-
-/**
- * Snapshot of notification memory use aggregated per-package and per-style.
- * One message for each notification style of each package showing notifications.
- * Logged from
- *    frameworks/base/packages/SystemUI/src/com/android/systemui/statusbar/notification/logging
- */
- message NotificationMemoryUse {
-    // UID if the application (can be mapped to package and version)
-    optional int32 uid = 1;
-    // Integer enum value showing aggregated notification style.
-    optional int32 style = 2;
-    // Number of notifications that were aggregated into this metric.
-    optional int32 count = 3;
-    // Number of notifications with actually inflated views in this metric.
-    optional int32 countWithInflatedViews = 4;
-    // Memory use of small icon Bitmaps in KB.
-    optional int32 smallIconObject = 5;
-    // Count of notifications with small icons as bitmaps.
-    optional int32 smallIconBitmapCount = 6;
-    // Memory use of large icon Bitmaps in KB.
-    optional int32 largeIconObject = 7;
-    // Count of notifications with large icons as bitmaps.
-    optional int32 largeIconBitmapCount = 8;
-    // Memory use of big picture style Bitmaps in KB.
-    optional int32 bigPictureObject = 9;
-    // Count of notifications with big picture images as bitmaps.
-    optional int32 bigPictureBitmapCount = 10;
-    // Complete memory use of extras in Notification object, in KB.
-    optional int32 extras = 11;
-    // Memory use of extenders in KB.
-    optional int32 extenders = 12;
-    // Combined memory use of small icon drawables in views, in KB.
-    optional int32 smallIconViews = 13;
-    // Combined memory use of large icon drawables in views, in KB.
-    optional int32 largeIconViews = 14;
-    // Combined memory use of system icon drawables in views, in KB.
-    optional int32 systemIconViews = 15;
-    // Combined memory use of style drawables (e.g. BigPicture) in views, in KB.
-    optional int32 styleViews = 16;
-    // Combined memory use of custom view drawables in views, in KB.
-    optional int32 customViews = 17;
-    // Extra memory used due to usage of software bitmaps, in KB.
-    optional int32 softwareBitmaps = 18;
-    // How many notifications were actually ever shown to the user.
-    optional int32 seenCount = 19;
 }
 
 /**
@@ -6774,6 +6386,15 @@ enum ProcessStartType {
 }
 
 /**
+ * The stopped state of a package.
+ */
+enum PackageStoppedState {
+    PACKAGE_STATE_UNKNOWN = 0;
+    PACKAGE_STATE_NORMAL = 1; // The package is not in any stopped state
+    PACKAGE_STATE_STOPPED = 2; // ApplicationInfo.FLAG_STOPPED
+}
+
+/**
  * Logs when a service request is made.
  * Logged from:
  *   services/core/java/com/android/server/am/ActiveServices.java
@@ -6808,6 +6429,12 @@ message ServiceRequestEventReported {
 
     /** The process name who requests the service launch */
     optional string request_process_name = 7;
+
+    /** The service component name, here consists of the class name part only */
+    optional string service_component_name = 8;
+
+    /** The state the package was in when the service was requested */
+    optional PackageStoppedState package_stopped_state = 9;
 }
 
 /**
@@ -6849,6 +6476,9 @@ message BroadcastDeliveryEventReported {
 
     /** The delay in ms from dispatch to finish the handling of this intent. */
     optional int64 finish_delay = 8;
+
+    /** The stopped state (if any) the package was in before the broadcast was delivered */
+    optional PackageStoppedState package_stopped_state = 9;
 }
 
 /**
@@ -6868,6 +6498,9 @@ message ProviderAcquisitionEventReported {
 
     /** The start type of the host process. */
     optional ProcessStartType proc_start_type = 3;
+
+    /** The stopped state (if any) the package was in when acquiring the provider */
+    optional PackageStoppedState package_stopped_state = 4;
 }
 
 /**
@@ -11671,38 +11304,6 @@ message TrainInfo {
     optional Status status = 4;
 }
 
-/**
- * Logs the gesture stage changed event.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/
- */
-message AssistGestureStageReported {
-    optional android.hardware.sensor.assist.AssistGestureStageEnum gesture_stage = 1;
-}
-
-/**
- * Logs the feedback type.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/
- */
-message AssistGestureFeedbackReported {
-    // Whether or not the gesture was used.
-    optional android.hardware.sensor.assist.AssistGestureFeedbackEnum feedback_type = 1;
-}
-
-/**
- * Logs the progress.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/
- */
-message AssistGestureProgressReported {
-    // [0,100] progress for the assist gesture.
-    optional int32 progress = 1;
-}
-
 /*
  * Information about the time zone data on a device.
  */
@@ -15493,7 +15094,8 @@ message SupportedRadioAccessFamily {
  */
 message DeviceTelephonyProperties {
     // True if the device adopts the data stack came out in T
-    optional bool using_t_data_stack = 1;
+    // Deprecated since U, where legacy stack has been removed
+    optional bool using_t_data_stack = 1 [deprecated = true];
     // True if auto data switch is enabled on the device
     optional bool auto_data_switch_enabled = 2;
     // Number of time the user toggled the data switch feature since the last collection
@@ -16026,6 +15628,8 @@ message PinStorageEvent {
         PIN_DECRYPTION_ERROR = 8;
         // Error while encrypting the PIN
         PIN_ENCRYPTION_ERROR = 9;
+        // Attempted to decrypt the PIN with a null/missing encryption key.
+        PIN_ENCRYPTION_KEY_MISSING = 10;
     }
     optional Event event = 1;
 
@@ -16259,6 +15863,7 @@ message AppStandbyBucketChanged {
 *
 * Logged from:
 *   frameworks/base/core/java/com/android/internal/app/ChooserActivity.java
+*   packages/modules/IntentResolver/java/src/com/android/intentresolver/ChooserActivity.java
 */
 message SharesheetStarted {
     // The event_id (as for UiEventReported).
@@ -16297,6 +15902,10 @@ message SharesheetStarted {
     }
     // The intent being processed (only SEND and SEND_MULTIPLE are system sharesheet)
     optional ResolverActivityIntent intent_type = 9;
+    // The number of custom actions that the calling app has provided.
+    optional int32 num_provided_custom_actions = 10;
+    // True if the calling app has provided an action for media reselection.
+    optional bool reselection_action_provided = 11;
 }
 
 /**
@@ -16304,6 +15913,7 @@ message SharesheetStarted {
  *
  * Logged from:
  *   frameworks/base/core/java/com/android/internal/app/ChooserActivity.java (sharesheet)
+ *   packages/modules/IntentResolver/java/src/com/android/intentresolver/ChooserActivity.java
  */
 message RankingSelected {
     // The event_id (as for UiEventReported).
@@ -16412,6 +16022,8 @@ message UserLifecycleJourneyReported {
         USER_CREATE = 4; // A user creation journey
         USER_STOP = 5; // A user stop journey
         USER_REMOVE = 6; // A user removal journey
+        GRANT_ADMIN = 7; // An admin grant journey
+        REVOKE_ADMIN = 8; // An admin revocation journey
     }
     optional Journey journey = 2;
     // Which user the journey is originating from - could be -1 for certain phases (eg USER_CREATE)
@@ -16465,6 +16077,8 @@ message UserLifecycleEventOccurred {
         UNLOCKED_USER = 6; // Indicates that this is a user unlocked event
         STOP_USER = 7; // Indicates that this is a user stop event
         REMOVE_USER = 8; // Indicates that this is a user removal event
+        GRANT_ADMIN = 9; // Indicates that this is an admin privileges grant event
+        REVOKE_ADMIN = 10; // Indicates that this is an admin privileges revocation event
     }
     optional Event event = 3;
 
@@ -16472,6 +16086,8 @@ message UserLifecycleEventOccurred {
         NONE = 0; // Indicates the associated event has no start/end defined
         BEGIN = 1;
         FINISH = 2;
+        CANCEL = 3;
+        ERROR = 4;
     }
     optional State state = 4; // Represents the state of an event (beginning/ending)
 }
@@ -16522,6 +16138,8 @@ message MultiUserInfo {
     optional int32 max_supported_users = 1;
     // Whether multi user setting is on.
     optional bool multi_user_setting_on = 2;
+    // Whether device supports multiuser and owner have no restriction in adding users.
+    optional bool supports_adding_full_users = 3;
 }
 
 /**
@@ -16557,26 +16175,6 @@ message AccessibilityServiceReported {
     // The definition of the service status.
     // From frameworks/proto_logging/stats/enums/stats/accessibility/accessibility_enums.proto.
     optional android.stats.accessibility.ServiceStatus service_status = 2;
-}
-
-/**
- * Logs when accessibility floating menu changed its position by user.
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/systemui/accessibility/floatingmenu
- */
-message AccessibilityFloatingMenuUIChanged {
-    // Normalized screen position of the accessibility floating menu. The range is between 0 and 1.
-    optional float normalized_x_position = 1;
-    optional float normalized_y_position = 2;
-
-    enum Orientation {
-        UNKNOWN = 0;
-        PORTRAIT = 1;
-        LANDSCAPE = 2;
-    }
-    // Orientation of the device when accessibility floating menu changed.
-    optional Orientation orientation = 3;
 }
 
 /**
@@ -16912,67 +16510,6 @@ message BytesTransferByTagAndMetered {
     optional int64 tx_bytes = 6;
 
     optional int64 tx_packets = 7;
-}
-
-/*
- * Logs when the Media Output Switcher finishes a media switch operation.
- *
- * Logged from:
- *  packages/SystemUI/src/com/android/systemui/media/dialog/MediaOutputMetricLogger.java
- */
-message MediaOutputOpSwitchReported {
-    // Source medium type before switching.
-    optional android.app.settings.mediaoutput.MediumType source = 1;
-
-    // Target medium type after switching.
-    optional android.app.settings.mediaoutput.MediumType target = 2;
-
-    // The result of switching.
-    optional android.app.settings.mediaoutput.SwitchResult result = 3;
-
-    // The detail code of a switching result.
-    optional android.app.settings.mediaoutput.SubResult subresult = 4;
-
-    /*
-     * The package name of a pre-installed app, whose media session is being switched.
-     */
-    optional string media_session_package_name = 5;
-
-    // The amount of available wired devices when a switching is being performed.
-    optional int32 available_wired_device_count = 6;
-
-    // The amount of available Bluetooth devices a switching is being performed.
-    optional int32 available_bt_device_count = 7;
-
-    // The amount of available remote devices when a switching is being performed.
-    optional int32 available_remote_device_count = 8;
-
-    // The amount of applied devices within a remote dynamic group after a switching is done.
-    optional int32 applied_device_count_within_remote_group = 9;
-}
-
-/*
- * Logs when the user interact with Media Output Switcher.
- *
- * Logged from:
- *  packages/SystemUI/src/com/android/systemui/media/dialog/MediaOutputMetricLogger.java
- */
-message MediaOutputOpInteractionReported {
-    /** * The type of interaction with the output switch dialog. */
-    enum InteractionType {
-        EXPANSION = 0;
-        ADJUST_VOLUME = 1;
-        STOP_CASTING = 2;
-    }
-
-    // Type of interaction.
-    optional InteractionType interaction_type = 1;
-
-    // Type of device that interaction with.
-    optional android.app.settings.mediaoutput.MediumType target = 2;
-
-    // The package name of an application whose media session is being switched.
-    optional string media_session_package_name= 3;
 }
 
 /**
@@ -19019,16 +18556,6 @@ message PackageUninstallationReported {
     optional bool is_uninstall_for_users = 9;
 }
 
-/*
- * Logs by Express library.
- */
-message ExpressEventReported {
-    optional int64 metric_id = 1;
-
-    // for counter metric it is an incremental amount
-    optional int64 value = 2;
-}
-
 /**
  * Logs when the entitlement configuration of an IMS service is queried/updated.
  *
@@ -19092,290 +18619,6 @@ message ImsServiceEntitlementUpdated {
 
     // How long (in milliseconds) this query/update took.
     optional int64 duration_millis = 6;
-}
-
-// Indicates which compile filter was used for the package being loaded in an ART session.
-enum ArtCompileFilter {
-    ART_COMPILATION_FILTER_UNSPECIFIED = 0;
-    ART_COMPILATION_FILTER_ERROR = 1;
-    ART_COMPILATION_FILTER_UNKNOWN = 2;
-    ART_COMPILATION_FILTER_ASSUMED_VERIFIED = 3;
-    ART_COMPILATION_FILTER_EXTRACT = 4;
-    ART_COMPILATION_FILTER_VERIFY = 5;
-    ART_COMPILATION_FILTER_QUICKEN = 6;
-    ART_COMPILATION_FILTER_SPACE_PROFILE = 7;
-    ART_COMPILATION_FILTER_SPACE = 8;
-    ART_COMPILATION_FILTER_SPEED_PROFILE = 9;
-    ART_COMPILATION_FILTER_SPEED = 10;
-    ART_COMPILATION_FILTER_EVERYTHING_PROFILE = 11;
-    ART_COMPILATION_FILTER_EVERYTHING = 12;
-    ART_COMPILATION_FILTER_FAKE_RUN_FROM_APK = 13;
-    ART_COMPILATION_FILTER_FAKE_RUN_FROM_APK_FALLBACK = 14;
-    ART_COMPILATION_FILTER_FAKE_RUN_FROM_VDEX_FALLBACK = 15;
-}
-
-enum ArtCompilationReason {
-    ART_COMPILATION_REASON_UNSPECIFIED = 0;
-    ART_COMPILATION_REASON_ERROR = 1;
-    ART_COMPILATION_REASON_UNKNOWN = 2;
-    ART_COMPILATION_REASON_FIRST_BOOT = 3;
-    ART_COMPILATION_REASON_BOOT = 4;
-    ART_COMPILATION_REASON_INSTALL = 5;
-    ART_COMPILATION_REASON_BG_DEXOPT = 6;
-    ART_COMPILATION_REASON_AB_OTA = 7;
-    ART_COMPILATION_REASON_INACTIVE = 8;
-    ART_COMPILATION_REASON_SHARED = 9;
-    ART_COMPILATION_REASON_INSTALL_WITH_DEX_METADATA = 10;
-    ART_COMPILATION_REASON_POST_BOOT = 11;
-    ART_COMPILATION_REASON_INSTALL_FAST = 12;
-    ART_COMPILATION_REASON_INSTALL_BULK = 13;
-    ART_COMPILATION_REASON_INSTALL_BULK_SECONDARY = 14;
-    ART_COMPILATION_REASON_INSTALL_BULK_DOWNGRADED = 15;
-    ART_COMPILATION_REASON_INSTALL_BULK_SECONDARY_DOWNGRADED = 16;
-    ART_COMPILATION_REASON_BOOT_AFTER_OTA = 17;
-    ART_COMPILATION_REASON_PREBUILT = 18;
-    ART_COMPILATION_REASON_CMDLINE = 19;
-    ART_COMPILATION_REASON_VDEX = 20;
-}
-
-// Indicates which kind of measurement ART is reporting.
-//
-// Where it makes sense, the datum ID ends with the type of datum (counter or histogram) and the
-// units.
-// Note: Histograms are not yet reported by statsd.
-enum ArtDatumId {
-    ART_DATUM_INVALID = 0;
-    ART_DATUM_GC_WORLD_STOP_TIME_AVG_MICROS = 1;
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_TIME_HISTO_MILLIS = 2;
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_COUNT = 3;
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_TIME_HISTO_MILLIS = 4;
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_COUNT = 5;
-    ART_DATUM_JIT_METHOD_COMPILE_TIME_MICROS = 6;
-    ART_DATUM_AOT_COMPILE_TIME = 7;
-    ART_DATUM_CLASS_VERIFICATION_TIME_COUNTER_MICROS = 8;
-    ART_DATUM_CLASS_LOADING_TIME_COUNTER_MICROS = 9;
-
-    // Metrics IDs for dex2oat.
-    ART_DATUM_DEX2OAT_RESULT_CODE = 10;
-    ART_DATUM_DEX2OAT_DEX_CODE_COUNTER_BYTES = 11;
-    ART_DATUM_DEX2OAT_TOTAL_TIME_COUNTER_MILLIS = 12;
-    ART_DATUM_DEX2OAT_VERIFY_DEX_FILE_TIME_COUNTER_MILLIS = 13;
-    ART_DATUM_DEX2OAT_FAST_VERIFY_TIME_COUNTER_MILLIS = 14;
-    ART_DATUM_DEX2OAT_RESOLVE_METHODS_AND_FIELDS_TIME_COUNTER_MILLIS = 15;
-
-    ART_DATUM_CLASS_VERIFICATION_COUNT = 16;
-    ART_DATUM_GC_TOTAL_BYTES_ALLOCATED = 17;
-    ART_DATUM_GC_TOTAL_METADATA_SIZE_BYTES = 18 [deprecated=true];
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_HISTO_MB_PER_SEC = 19;
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_HISTO_MB_PER_SEC = 20;
-    ART_DATUM_JIT_METHOD_COMPILE_COUNT = 21;
-    ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_HISTO_MB_PER_SEC = 22;
-    ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_HISTO_MB_PER_SEC = 23;
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC = 24;
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC = 25;
-    ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_AVG_MB_PER_SEC = 26;
-    ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_AVG_MB_PER_SEC = 27;
-    ART_DATUM_GC_TOTAL_COLLECTION_TIME_MS = 28;
-
-    // New metrics to support averages reported as sum (numerator) and count (denominator),
-    // in order to make it easier to be reported as Value Metrics.
-
-    // numerator from ART_DATUM_GC_WORLD_STOP_TIME_AVG_MICROS
-    ART_DATUM_GC_WORLD_STOP_TIME_US = 29;
-    // denominator from ART_DATUM_GC_WORLD_STOP_TIME_AVG_MICROS
-    ART_DATUM_GC_WORLD_STOP_COUNT = 30;
-    // numerator from ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_SCANNED_BYTES = 31;
-    // numerator from ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_FREED_BYTES = 32;
-    // denominator from ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    // and ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_DURATION_MS = 33;
-    // numerator from ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_SCANNED_BYTES = 34;
-    // numerator from ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_FREED_BYTES = 35;
-    // denominator from ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    // and ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_GC_FULL_HEAP_COLLECTION_DURATION_MS = 36;
-}
-
-// Indicates which kind of measurement ART is reporting as increments / deltas.
-// Next ID: 37
-enum ArtDatumDeltaId {
-    ART_DATUM_DELTA_INVALID = 0;
-
-    // These IDs are the equivalent of the ArtDatumId values,
-    // but for reporting increments / deltas.
-    ART_DATUM_DELTA_CLASS_VERIFICATION_COUNT = 16;
-    ART_DATUM_DELTA_CLASS_VERIFICATION_TIME_MICROS = 8;
-    ART_DATUM_DELTA_CLASS_LOADING_TIME_MICROS = 9;
-    ART_DATUM_DELTA_GC_FULL_HEAP_COLLECTION_COUNT = 5;
-    ART_DATUM_DELTA_GC_TOTAL_BYTES_ALLOCATED = 17;
-    ART_DATUM_DELTA_GC_TOTAL_COLLECTION_TIME_MS = 28;
-    ART_DATUM_DELTA_GC_YOUNG_GENERATION_COLLECTION_COUNT = 3;
-    ART_DATUM_DELTA_JIT_METHOD_COMPILE_COUNT = 21;
-    ART_DATUM_DELTA_JIT_METHOD_COMPILE_TIME_MICROS = 6;
-
-    // numerator from ART_DATUM_GC_WORLD_STOP_TIME_AVG_MICROS
-    ART_DATUM_DELTA_GC_WORLD_STOP_TIME_US = 29;
-    // denominator from ART_DATUM_GC_WORLD_STOP_TIME_AVG_MICROS
-    ART_DATUM_DELTA_GC_WORLD_STOP_COUNT = 30;
-    // numerator from ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_YOUNG_GENERATION_COLLECTION_SCANNED_BYTES = 31;
-    // numerator from ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_YOUNG_GENERATION_COLLECTION_FREED_BYTES = 32;
-    // denominator from ART_DATUM_GC_YOUNG_GENERATION_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    // and ART_DATUM_GC_YOUNG_GENERATION_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_YOUNG_GENERATION_COLLECTION_DURATION_MS = 33;
-    // numerator from ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_FULL_HEAP_COLLECTION_SCANNED_BYTES = 34;
-    // numerator from ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_FULL_HEAP_COLLECTION_FREED_BYTES = 35;
-    // denominator from ART_DATUM_GC_FULL_HEAP_TRACING_THROUGHPUT_AVG_MB_PER_SEC
-    // and ART_DATUM_GC_FULL_HEAP_COLLECTION_THROUGHPUT_AVG_MB_PER_SEC
-    ART_DATUM_DELTA_GC_FULL_HEAP_COLLECTION_DURATION_MS = 36;
-
-    reserved 1, 2, 4, 7, 10, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 26, 27;
-}
-
-// Indicates what class of thread the reported values apply to.
-enum ArtThreadType {
-    ART_THREAD_UNKNOWN = 0;
-    ART_THREAD_MAIN = 1;
-    ART_THREAD_BACKGROUND = 2;
-}
-
-// Indicates the type of dex metadata.
-enum ArtDexMetadataType {
-  ART_DEX_METADATA_TYPE_UNKNOWN = 0;
-  ART_DEX_METADATA_TYPE_PROFILE = 1;
-  ART_DEX_METADATA_TYPE_VDEX = 2;
-  ART_DEX_METADATA_TYPE_PROFILE_AND_VDEX = 3;
-  ART_DEX_METADATA_TYPE_NONE = 4;
-  ART_DEX_METADATA_TYPE_ERROR = 5;
-}
-
-// Indicates the type of the apk.
-enum ArtApkType {
-    ART_APK_TYPE_UNKNOWN = 0;
-    ART_APK_TYPE_BASE = 1;
-    ART_APK_TYPE_SPLIT = 2;
-}
-
-// Indicates the ISA.
-enum ArtIsa {
-    ART_ISA_UNKNOWN = 0;
-    ART_ISA_ARM = 1;
-    ART_ISA_ARM64 = 2;
-    ART_ISA_X86 = 3;
-    ART_ISA_X86_64 = 4;
-    ART_ISA_MIPS = 5;
-    ART_ISA_MIPS64 = 6;
-    ART_ISA_RISCV64 = 7;
-}
-
-// Indicates the GC collector type.
-enum ArtGcCollectorType {
-    ART_GC_COLLECTOR_TYPE_UNKNOWN = 0;
-    ART_GC_COLLECTOR_TYPE_MARK_SWEEP = 1;
-    ART_GC_COLLECTOR_TYPE_CONCURRENT_MARK_SWEEP = 2;
-    ART_GC_COLLECTOR_TYPE_CONCURRENT_MARK_COMPACT = 3;
-    ART_GC_COLLECTOR_TYPE_SEMI_SPACE = 4;
-    ART_GC_COLLECTOR_TYPE_CONCURRENT_COPYING = 5;
-    ART_GC_COLLECTOR_TYPE_CONCURRENT_COPYING_BACKGROUND = 6;
-}
-
-// Indicates support for userfaultfd and minor fault mode.
-enum ArtUffdSupport {
-    ART_UFFD_SUPPORT_UNKNOWN = 0;
-    ART_UFFD_SUPPORT_UFFD_NOT_SUPPORTED = 1;
-    ART_UFFD_SUPPORT_MINOR_FAULT_MODE_NOT_SUPPORTED = 2;
-    ART_UFFD_SUPPORT_MINOR_FAULT_MODE_SUPPORTED = 3;
-}
-
-message ArtDatumReported {
-    // The session ID is used to correlate this report with others from the same ART instance.
-    optional int64 session_id = 1;
-
-    // The UID of the app that ART is running on behalf of.
-    optional int32 uid = 2 [(is_uid) = true];
-
-    // What compiler filter the APK or DEX file was compiled with.
-    optional ArtCompileFilter compile_filter = 3;
-
-    // Why the package was compiled the way it was.
-    optional ArtCompilationReason compilation_reason = 4;
-
-    // The number of milliseconds since the ART runtime instance was started.
-    optional int64 timestamp_millis = 5;
-
-    // What kind of thread (UI or background) this metric corresponds to.
-    optional ArtThreadType thread_type = 6;
-
-    // Which counter this is that is being reported.
-    optional ArtDatumId kind = 7;
-
-    // The value of the counter.
-    optional int64 value = 8;
-
-    // The type of dex metadata
-    optional ArtDexMetadataType dex_metadata_type = 9;
-
-    // The type of the APK file.
-    optional ArtApkType apk_type = 10;
-
-    // The ISA of the device.
-    optional ArtIsa isa = 11;
-
-    // The Garbage Collector used in the Android Runtime.
-    optional ArtGcCollectorType gc = 12;
-
-    // The support for userfaultfd and minor fault mode.
-    optional ArtUffdSupport uffd_support = 13;
-}
-
-// ArtDatumDeltaReported is the same as ArtDatumReported, except for the kind field
-// (ArtDatumDeltaId here, ArtDatumId for ArtDatumReported)
-message ArtDatumDeltaReported {
-    // The session ID is used to correlate this report with others from the same ART instance.
-    optional int64 session_id = 1;
-
-    // The UID of the app that ART is running on behalf of.
-    optional int32 uid = 2 [(is_uid) = true];
-
-    // What compiler filter the APK or DEX file was compiled with.
-    optional ArtCompileFilter compile_filter = 3;
-
-    // Why the package was compiled the way it was.
-    optional ArtCompilationReason compilation_reason = 4;
-
-    // The number of milliseconds since the ART runtime instance was started.
-    optional int64 timestamp_millis = 5;
-
-    // What kind of thread (UI or background) this metric corresponds to.
-    optional ArtThreadType thread_type = 6;
-
-    // Which counter this is that is being reported.
-    optional ArtDatumDeltaId kind = 7;
-
-    // The value of the counter.
-    optional int64 value = 8;
-
-    // The type of dex metadata
-    optional ArtDexMetadataType dex_metadata_type = 9;
-
-    // The type of the APK file.
-    optional ArtApkType apk_type = 10;
-
-    // The ISA of the device.
-    optional ArtIsa isa = 11;
-
-    // The Garbage Collector used in the Android Runtime.
-    optional ArtGcCollectorType gc = 12;
-
-    // The support for userfaultfd and minor fault mode.
-    optional ArtUffdSupport uffd_support = 13;
 }
 
 /**
@@ -19600,6 +18843,18 @@ message MediametricsAAudioStreamReported {
 
     // The mode of sharing the device requested by the client.
     optional SharingMode sharing_requested = 18;
+
+    // Android U
+    // The format used by the audio hardware.
+    optional int32 format_hardware = 19;
+
+    // Android U
+    // The channel count used by the audio hardware.
+    optional int32 channel_count_hardware = 20;
+
+    // Android U
+    // The sample rate used by the audio hardware.
+    optional int32 sample_rate_hardware = 21;
 }
 
 /**
@@ -19778,25 +19033,6 @@ message MagnificationTripleTapAndHoldActivatedSessionReported {
 message MagnificationFollowTypingFocusActivatedSessionReported {
     // The duration of the following typing focus activated session in milliseconds
     optional int64 duration_millis = 1;
-}
-
-/*
- * Reports a device controls user interaction
- *
- * Logged from:
- *   frameworks/base/packages/SystemUI/src/com/android/systemui/controls/ControlsMetricsLoggerImpl.kt
- */
-message DeviceControlChanged {
-    // The event_id
-    optional int32 event_id = 1;
-    // An identifier to tie together multiple logs relating to the same controls session
-    optional int32 instance_id = 2;
-    // The type of device the user has interacted with (android.service.controls.DeviceTypes)
-    optional int32 device_type = 3;
-    // The service app uid.
-    optional int32 uid = 4 [(is_uid) = true];
-    // Is the device locked while the action started
-    optional bool is_locked = 5;
 }
 
 /*
@@ -20163,8 +19399,20 @@ message FdtrackEventOccurred {
  * frameworks/base/apex/jobscheduler/service/java/com/android/server/alarm/MetricsHelper.java
  */
 message AlarmBatchDelivered {
+    // The total number of alarms delivered in the batch.
     optional int32 num_alarms = 1;
+
+    // The number of wakeup alarms delivered in the batch.
     optional int32 wakeups = 2;
+
+    // A list of uids receiving the alarm delivery.
+    repeated int32 uids = 3 [(is_uid) = true];
+
+    // The number of alarms delivered to each of the {@link uids} above.
+    repeated int32 num_alarms_per_uid = 4;
+
+    // The number of wakeup alarms delivered to each of the {@link uids} above.
+    repeated int32 num_wakeups_per_uid = 5;
 }
 
 /**
@@ -20188,6 +19436,8 @@ message AlarmScheduled {
         ALLOW_LIST = 2;
         CHANGE_DISABLED = 3;
         POLICY_PERMISSION = 4;
+        LISTENER = 5;
+        PRIORITIZED = 6;
     }
     optional ReasonCode exact_alarm_allowed_reason = 7;
     optional bool is_rtc = 8;
@@ -20216,169 +19466,6 @@ message PendingAlarmInfo {
     optional int32 num_alarm_clock = 12;
     optional int32 num_rtc = 13;
 }
-
-/*
- * Logs information about on-device refresh of ART AOT artifacts for boot classpath extensions
- * and system_server.
- *
- * Logged from:
- *   art/odrefresh/odrefresh.cc
- */
-message OdrefreshReported {
-    optional int64 art_apex_version = 1;
-
-    enum Trigger {
-        // A placeholder for unknown values.
-        TRIGGER_UNKNOWN = 0;
-
-        // ART APEX version has changed since time artifacts were generated.
-        TRIGGER_APEX_VERSION_MISMATCH = 1;
-
-        // Dex files on the boot classpath or system_server classpath have changed.
-        TRIGGER_DEX_FILES_CHANGED = 2;
-
-        // Missing artifacts.
-        TRIGGER_MISSING_ARTIFACTS = 3;
-    }
-
-    optional Trigger trigger = 2;
-
-    enum Stage {
-        // A placeholder for unknown values.
-        STAGE_UNKNOWN = 0;
-
-        // Checking stage.
-        STAGE_CHECK = 10;
-
-        // Preparation for compilation.
-        STAGE_PREPARATION = 20;
-
-        // Compilation of the boot classpath for the primary architecture
-        // ("primary boot classpath").
-        STAGE_PRIMARY_BOOT_CLASSPATH = 30;
-
-        // Compilation of the boot classpath for the secondary architecture
-        // ("secondary boot classpath"), if any.
-        STAGE_SECONDARY_BOOT_CLASSPATH = 40;
-
-        // Compilation of system_server classpath.
-        STAGE_SYSTEM_SERVER_CLASSPATH = 50;
-
-        // All stages completed.
-        STAGE_COMPLETE = 60;
-    }
-
-    optional Stage stage_reached = 3;
-
-    enum Status {
-        // A placeholder for unknown values.
-        STATUS_UNKNOWN = 0;
-
-        // OK, no problems encountered.
-        STATUS_OK = 1;
-
-        // Insufficient space.
-        STATUS_NO_SPACE = 2;
-
-        // Storage operation failed.
-        STATUS_IO_ERROR = 3;
-
-        // Dex2oat reported an error.
-        STATUS_DEX2OAT_ERROR = 4;
-
-        reserved 5; // was STATUS_TIME_LIMIT_EXCEEDED
-
-        // Failure creating staging area.
-        STATUS_STAGING_FAILED = 6;
-
-        // Installation of artifacts failed.
-        STATUS_INSTALL_FAILED = 7;
-
-        // Failed to access the dalvik-cache directory due to lack of
-        // permission.
-        STATUS_DALVIK_CACHE_PERMISSION_DENIED = 8;
-    }
-
-    optional Status status = 4;
-
-    // Compilation time of the boot classpath for the primary architecture
-    // ("primary boot classpath"), in seconds.
-    optional int32 primary_bcp_compilation_seconds = 5;
-
-    // Compilation time of the boot classpath for the secondary architecture
-    // ("secondary boot classpath"), if any, in seconds.
-    optional int32 secondary_bcp_compilation_seconds = 6;
-
-    // Compilation time of system_server classpath, in seconds.
-    optional int32 system_server_compilation_seconds = 7;
-
-    // Cache space at start of update.
-    optional int32 cache_space_free_start_mib = 8;
-
-    // Cache space at end of update.
-    optional int32 cache_space_free_end_mib = 9;
-
-    // Compilation time of the boot classpath for the primary architecture
-    // ("primary boot classpath"), in milliseconds.
-    optional int32 primary_bcp_compilation_millis = 10;
-
-    // Compilation time of the boot classpath for the secondary architecture
-    // ("secondary boot classpath"), if any, in milliseconds.
-    optional int32 secondary_bcp_compilation_millis = 11;
-
-    // Compilation time of system_server classpath, in milliseconds.
-    optional int32 system_server_compilation_millis = 12;
-
-    enum ExecResultStatus {
-        // Unable to get the status.
-        EXEC_RESULT_STATUS_UNKNOWN = 0;
-        // Process exited normally with an exit code.
-        EXEC_RESULT_STATUS_EXITED = 1;
-        // Process terminated by a signal.
-        EXEC_RESULT_STATUS_SIGNALED = 2;
-        // Process timed out and killed.
-        EXEC_RESULT_STATUS_TIMED_OUT = 3;
-        // Failed to start the process.
-        EXEC_RESULT_STATUS_START_FAILED = 4;
-        // Process was not run.
-        EXEC_RESULT_STATUS_NOT_RUN = 5;
-    }
-
-    // Status for the compilation of the boot
-    // classpath for the primary architecture.
-    optional ExecResultStatus primary_bcp_dex2oat_result_status = 13;
-
-    // Exit code for the compilation of the boot classpath for the
-    // primary architecture if status is EXEC_RESULT_STATUS_EXITED, else -1.
-    optional int32 primary_bcp_dex2oat_result_exit_code = 14;
-
-    // Signal for the compilation of the boot classpath for the
-    // primary architecture if status is EXEC_RESULT_STATUS_SIGNALED, else 0.
-    optional int32 primary_bcp_dex2oat_result_signal = 15;
-
-    // Status for the compilation of the boot
-    // classpath for the secondary architecture.
-    optional ExecResultStatus secondary_bcp_dex2oat_result_status = 16;
-
-    // Exit code for the compilation of the boot classpath for the
-    // secondary architecture if status is EXEC_RESULT_STATUS_EXITED, else -1.
-    optional int32 secondary_bcp_dex2oat_result_exit_code = 17;
-
-    // Signal for the compilation of the boot classpath for the
-    // secondary architecture if status is EXEC_RESULT_STATUS_SIGNALED, else 0.
-    optional int32 secondary_bcp_dex2oat_result_signal = 18;
-
-    // Status for the compilation of the boot classpath for the system_server.
-    optional ExecResultStatus system_server_dex2oat_result_status = 19;
-
-    // Exit code for the compilation of the boot classpath for the
-    // system_server if status is EXEC_RESULT_STATUS_EXITED, else -1.
-    optional int32 system_server_dex2oat_result_exit_code = 20;
-
-    // Signal for the compilation of the boot classpath for the
-    // system_server if status is EXEC_RESULT_STATUS_SIGNALED, else 0.
-    optional int32 system_server_dex2oat_result_signal = 21;
-};
 
 /*
  * Logged when a package's user-level hibernation state changes.
@@ -22059,12 +21146,16 @@ message ApexInfoGathered {
  *
  * Pushed from:
  *    frameworks/base/services/core/java/com/android/server/BinaryTransparencyService.java
+ *
+ * Next ID: 12
  */
 message MobileBundledAppInfoGathered {
     // MBA package names are determined by developers (which can include OEMs)
     optional string package_name = 1;
     // the package version code of the MBA
     optional int64 version_code = 2;
+    // the split name (empty if it's the base)
+    optional string split_name = 11;
 
     enum DigestAlgorithmType {
         UNKNOWN = 0;
@@ -22182,51 +21273,6 @@ message PendingIntentsPerPackage {
     optional int32 pending_intent_count = 2;
     // The total size of all currently active PendingIntents belonging to this uid, in kilobytes.
     optional int32 pending_intent_total_bundle_size_kb = 3;
-}
-
-/**
- * Logs for Launcher latency. Uses KLL to reduce the data pression
- *
- * Logged from:
- *      vendor/unbundled_google/packages/NexusLauncher
- */
-message LauncherLatency {
-    // The event id generated from go/uievents
-    optional int32 event_id = 1;
-    // The instance id to track multiple partial durations or parellel running durations
-    optional int32 instance_id = 2;
-    optional int32 package_id = 3;
-    optional int64 latency_in_millis = 4;
-    optional int32 type = 5;
-    optional int32 query_length = 6 [default = -1];
-    optional int32 sub_event_type = 7;
-}
-
-/**
- * Logs for Launcher Impression logging.
- *
- * Logged from:
- *      vendor/unbundled_google/packages/NexusLauncher
- */
-message LauncherImpressionEvent {
-    // The event id generated from go/uievents
-    optional int32 event_id = 1;
-    // The instance id to track multiple partial impression event.
-    optional int32 instance_id = 2;
-
-    // The state defines the surface where the impression is being logged.
-    optional int32 state = 3;
-    optional int32 query_length = 4 [default = -1];
-
-    // ResultType of the search result as defined in frameworks/libs/systemui/searchuilib/src/com/android/app/search/ResultType.java
-    repeated int32 result_type = 5;
-
-    // Number of results of corresponding result_type.
-    repeated int32 result_count = 6;
-
-    // If the corresponding result_type is above or below keyboard.
-    // If 50% of result is visible, then is_above_keyboard = true
-    repeated bool is_above_keyboard = 7;
 }
 
 /*
@@ -22386,7 +21432,8 @@ message RunAdBiddingPerCAProcessReported {
 }
 
 /**
- * Logs for AdServices GetTopics API call.
+ * Logs for AdServices GetTopics API call on T+ only due to repeated fields.
+ * Keep in sync with AdServicesBackCompatGetTopicsReported for R+ logging.
  */
 message AdServicesGetTopicsReported {
     // List of topic ids returned.
@@ -22420,12 +21467,14 @@ message AdServicesEpochComputationGetTopTopicsReported {
 }
 
 /**
- * Logs for AdServices Epoch Computation Classifier.
+ * Logs for AdServices Epoch Computation Classifier on T+ only due to repeated fields.
+ * Keep in sync with AdServicesBackCompatEpochComputationClassifierReported for R+ logging.
  * One atom should be logged for each app classification.
  */
 message AdServicesEpochComputationClassifierReported {
 
-    // List of topics returned by the classifier for each app.
+    // List of topics returned by the classifier for each app. The classification
+    // does not depend on the user's usage of the app.
     repeated int32 topic_ids = 1;
 
     // Build id of the assets.
@@ -22487,6 +21536,8 @@ message AdServicesApiCalled {
     //  * overrideAdSelectionConfigRemoteInfo()
     //  * removeAdSelectionConfigRemoteInfoOverride()
     //  * resetAllAdSelectionConfigRemoteOverrides()
+    //  * setAppInstallAdvertisers()
+    //  * reportInteraction()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -22535,6 +21586,8 @@ message AdServicesApiCalled {
         GET_MEASUREMENT_API_STATUS = 19;
         GET_TOPICS_PREVIEW_API = 20;
         SELECT_ADS_FROM_OUTCOMES = 21;
+        SET_APP_INSTALL_ADVERTISERS = 22;
+        REPORT_INTERACTION = 23;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];
@@ -22882,27 +21935,6 @@ message MmsSmsDatabaseHelperOnUpgradeFailed {
     optional FailureCode failure_code = 4;
 }
 
-/**
- * Logs for task manager events
- *
- * Logged from SystemUI
- */
-message TaskManagerEventReported {
-
-    enum Event {
-        VIEWED = 1;
-        STOPPED = 2;
-    }
-
-    optional int32 uid = 1 [(is_uid) = true];
-
-    optional Event event = 2;
-
-    optional int64 time_running_ms = 3;
-}
-
-
-
 /** Log for autofill events. This captures events till the view goes out of
  * focus. For each auttofilled view going out of focus, and coming back, a
  * separate event would be generated.
@@ -22938,7 +21970,8 @@ message AutofillPresentationEventReported {
         8; // Autofill provider request was triggered pre-focus. User never
            // focussed on autofillable fields. This can happen for FillDialog
            // where we trigger fill request at layout time.
-
+    NONE_SHOWN_VIEW_FOCUSED_BEFORE_FILL_DIALOG_RESPONSE =
+        9; // Users focus a field before the fill dialogs response is returned.
   }
 
   // Id number which increases for each subsequent request.
@@ -23014,6 +22047,18 @@ message AutofillPresentationEventReported {
   // The latency of showing suggestions can be calculated by
   // suggestionPresentedTimestampMs - suggestionSentTimestampMs
   optional int32 suggestion_presented_timestamp_ms = 16;
+
+  // The index of the dataset that a user selected. -1 if not selected.
+  optional int32 selected_dataset_id = 17;
+
+  // True if the user dismissed the fill UI.
+  optional bool dialog_dismissed = 18;
+
+  // True if the user clicked the negative CTA button.
+  optional bool negative_cta_button_clicked = 19;
+
+  // True if the user clicked the positive CTA button.
+  optional bool positive_cta_button_clicked = 20;
 }
 
 // Tells how Autofill dataset was/will-be displayed.
@@ -23260,81 +22305,6 @@ message RemoteKeyProvisioningErrorCounts {
 }
 
 /**
- * Logs when a background dexopt job is ended.
- *
- * Logged from:
- *   frameworks/base/services/core/java/com/android/server/pm/BackgroundDexOptService.java
- */
-message BackgroundDexoptJobEnded {
-    // Corresponds to `BackgroundDexOptService.Status`, except for
-    // `STATUS_JOB_FINISHED`.
-    enum Status {
-        STATUS_UNKNOWN = 0;
-
-        // The job has finished. This value is used even if some packages have
-        // failed compilation during the job. (Corresponds to either
-        // `BackgroundDexOptService.Status.STATUS_OK` or
-        // `BackgroundDexOptService.Status.STATUS_DEX_OPT_FAILED`.)
-        STATUS_JOB_FINISHED = 1;
-
-        // The job is aborted by the job scheduler. The reason is logged in
-        // `cancellation_reason`.
-        STATUS_ABORT_BY_CANCELLATION = 2;
-
-        // The job is aborted by itself because there is no space left. Note
-        // that this does NOT include cases where the job is aborted by the job
-        // scheduler due to no space left, which are logged as
-        // `STATUS_ABORT_BY_CANCELLATION` with `cancellation_reason` being
-        // `STOP_REASON_CONSTRAINT_STORAGE_NOT_LOW`.
-        STATUS_ABORT_NO_SPACE_LEFT = 3;
-
-        // The job is aborted by itself because of thermal issues. Note that
-        // this does NOT include cases where the job is aborted by the job
-        // scheduler due to thermal issues, which are logged as
-        // `STATUS_ABORT_BY_CANCELLATION` with `cancellation_reason` being
-        // `STOP_REASON_DEVICE_STATE`.
-        //
-        // Only applies to the legacy dexopt job.
-        STATUS_ABORT_THERMAL = 4;
-
-        // The job is aborted by itself because of unsatisfied battery level.
-        // Note that this does NOT include cases where the job is aborted by the
-        // job scheduler due to unsatisfied battery level, which are logged as
-        // `STATUS_ABORT_BY_CANCELLATION` with `cancellation_reason` being
-        // `STOP_REASON_CONSTRAINT_BATTERY_NOT_LOW`.
-        //
-        // Only applies to the legacy dexopt job.
-        STATUS_ABORT_BATTERY = 5;
-
-        // The job is aborted by the API
-        // `ArtManagerLocal.cancelBackgroundDexoptJob`.
-        //
-        // Only applies to the background dexopt job in ART Service.
-        STATUS_ABORT_BY_API = 6;
-
-        // The job encountered a fatal error, such as a runtime exception. Note
-        // that this does NOT include cases where the job finishes normally with
-        // some dexopt failures on some apps, which are expected and logged as
-        // `STATUS_JOB_FINISHED`.
-        STATUS_FATAL_ERROR = 7;
-    }
-
-    optional Status status = 1;
-
-    // If `status` is `STATUS_ABORT_BY_CANCELLATION`, the reason of the
-    // cancellation.
-    optional android.app.job.StopReasonEnum cancellation_reason = 2;
-
-    // The duration of the job run, in milliseconds.
-    optional int64 duration_ms = 3;
-
-    // The duration of the job run, in milliseconds, including time spent in
-    // sleep. Deprecated as the job scheduler holds a wake lock, hence this
-    // duration is always going to be the same as above.
-    optional int64 duration_including_sleep_ms = 4 [deprecated = true];
-}
-
-/**
  * Logs information about sync exemptions when they occur.
  *
  * Logged from:
@@ -23400,6 +22370,40 @@ message SafetySourceStateCollected {
 
     // The number of dismissed issues belonging to this Safety Source.
     optional int64 dismissed_issues_count = 5;
+
+    optional int64 duplicate_filtered_out_issues_count = 6;
+
+    enum SourceState {
+        SOURCE_STATE_UNKNOWN = 0;
+        DATA_PROVIDED = 1;
+        NO_DATA_PROVIDED = 2;
+        REFRESH_TIMEOUT = 3;
+        REFRESH_ERROR = 4;
+        SOURCE_ERROR = 5;
+        SOURCE_CLEARED = 6;
+    }
+    optional SourceState source_state = 7;
+
+    // Indicates the reason for which this event was collected.
+    enum CollectionType {
+        COLLECTION_TYPE_UNKNOWN = 0;
+        AUTOMATIC = 1;
+        SOURCE_UPDATED = 2;
+    }
+    optional CollectionType collection_type = 8;
+
+    enum UpdateType {
+        UPDATE_TYPE_UNKNOWN = 0;
+        SELF_INITIATED = 1;
+        REFRESH_RESPONSE = 2;
+    }
+    optional UpdateType update_type = 9;
+
+    optional int64 refresh_reason = 10;
+
+    optional bool data_changed = 11;
+
+    optional int64 last_updated_elapsed_time_millis = 12;
 }
 
 // Logs system-health and performance related events from the Safety Center
@@ -23432,6 +22436,10 @@ message SafetyCenterSystemEventReported {
         ERROR = 3;
     }
     optional Result result = 6;
+
+    optional int64 refresh_reason = 7;
+
+    optional bool data_changed = 8;
 }
 
 // Logs a user interaction with the Safety Center. Various fields may or may not be
@@ -23461,6 +22469,12 @@ message SafetyCenterInteractionReported {
         SENSOR_PERMISSION_REVOKE_CLICKED = 12;
         SENSOR_PERMISSION_SEE_USAGES_CLICKED = 13;
         REVIEW_SETTINGS_CLICKED = 14;
+
+        NOTIFICATION_POSTED = 15;
+        NOTIFICATION_DISMISSED = 16;
+
+        STATUS_VIEWED = 17;
+        ENTRY_VIEWED = 18;
     }
 
     // Action taken in the Safety Center.
@@ -23510,6 +22524,15 @@ message SafetyCenterInteractionReported {
 
     // Which sensor was associated with this interaction (if any).
     optional Sensor sensor = 9;
+
+    optional int64 encoded_safety_sources_group_id = 10;
+
+    enum IssueState {
+        ISSUE_STATE_UNKNOWN = 0;
+        ACTIVE = 1;
+        DISMISSED = 2;
+    }
+    optional IssueState issue_state = 11;
 }
 
 /**
@@ -23690,16 +22713,19 @@ message PrivacySignalsJobFailure {
 // Logs when an API call from app to sandbox process is made
 // Next ID: 6
 message SandboxApiCalled {
-    // Next ID: 10
+    // Next ID: 11
     enum Method {
         METHOD_UNSPECIFIED = 0;
         LOAD_SDK = 1;
         REQUEST_SURFACE_PACKAGE = 3;
+        // Api used by Apps via SdkSandboxManager
         GET_SANDBOXED_SDKS = 5;
         SYNC_DATA_FROM_CLIENT = 6;
         UNLOAD_SDK = 7;
         ADD_SDK_SANDBOX_LIFECYCLE_CALLBACK = 8;
         REMOVE_SDK_SANDBOX_LIFECYCLE_CALLBACK = 9;
+        // Api used by SDKs in the sandbox via SdkSandboxController
+        GET_SANDBOXED_SDKS_VIA_CONTROLLER = 10;
 
         LOAD_SANDBOX_AND_SDK = 2 [deprecated = true];
         SEND_DATA = 4 [deprecated = true];
@@ -23939,49 +22965,122 @@ message DisplayBrightnessChanged {
  * Logs when various Privacy Sandbox settings are used.
  */
 message AdServicesSettingsUsageReported {
+    // Region of the user who interacted with AdServicesSettings UI.
     enum AdServiceSettingRegion {
+        // fallback when getDeviceRegion call failed.
         REGION_UNSPECIFIED = 0;
+        // European Union user (based on isoCountryInfo).
         EU = 1;
+        // Non-European Union user (based on isoCountryInfo).
         ROW = 2;
     }
-
+    // Region where the device was used.
     optional AdServiceSettingRegion region = 1;
 
+    // UI settings page action performed by the user.
     enum AdServiceSettingsName {
+        // fallback when getAction call failed.
         ACTION_UNSPECIFIED = 0;
+        // notification was requested to be sent to the user.
         REQUESTED_NOTIFICATION = 1;
+        // the notification landing page was displayed.
         LANDING_PAGE_DISPLAYED = 2;
+        // user opt-in for PP API.
         OPT_IN_SELECTED = 3;
+        // user opt-out of PP API.
         OPT_OUT_SELECTED = 4;
+        // the topics page was displayed.
         MANAGE_TOPICS_SELECTED = 5;
+        // the fledge page was displayed.
         MANAGE_APPS_SELECTED = 6;
+        // user reset topics.
         RESET_TOPIC_SELECTED = 7;
+        /// user reset fledge apps.
         RESET_APP_SELECTED = 8;
+        // user blocked topics.
         BLOCK_TOPIC_SELECTED = 9;
+        // user unblocked topics.
         UNBLOCK_TOPIC_SELECTED = 10;
+        // user blocked fledge apps.
         BLOCK_APP_SELECTED = 11;
+        // user unblocked fledge apps.
         UNBLOCK_APP_SELECTED = 12;
-        // Measurement page and data reset
+        // Measurement page and data reset.
         MANAGE_MEASUREMENT_SELECTED = 13;
         RESET_MEASUREMENT_SELECTED = 14;
-        // GA consent page
+        // user opt-in to topics.
         TOPICS_OPT_IN_SELECTED = 15;
+        // user opt-out of topics.
         TOPICS_OPT_OUT_SELECTED = 16;
+        // user opt-in to fledge.
         FLEDGE_OPT_IN_SELECTED = 17;
+        // user opt-out of fledge.
         FLEDGE_OPT_OUT_SELECTED = 18;
+        // user opt-in to measurement.
         MEASUREMENT_OPT_IN_SELECTED = 19;
+        // user opt-out of measurement.
         MEASUREMENT_OPT_OUT_SELECTED = 20;
         // Notification and landing page for kids policy
+        // notification was requested for GA  user.
         GA_UX_NOTIFICATION_REQUESTED = 21;
+        // GA landing page was displayed.
         GA_UX_NOTIFICATION_LANDING_PAGE_DISPLAYED = 22;
+        // GA confirmation page was displayed.
         GA_UX_NOTIFICATION_CONFIRMATION_PAGE_DISPLAYED = 23;
+        // GA version of opt_in/out selected.
+        // opt-in for GA user.
         NOTIFICATION_OPT_IN_SELECTED = 24;
+        // opt-out for GA user.
         NOTIFICATION_OPT_OUT_SELECTED = 25;
+        // user selected manage settings in consent notification.
         NOTIFICATION_MANAGE_SETTINGS_SELECTED = 26;
+        // the privacy sandbox settings page was displayed.
         PRIVACY_SANDBOX_SETTINGS_PAGE_DISPLAYED = 27;
+        // the confirmation page was displayed for a user.
+        CONFIRMATION_PAGE_DISPLAYED = 28;
+        // notification was blocked by a user.
+        NOTIFICATION_DISABLED = 29;
+        // notification was blocked by a GA user.
+        GA_UX_NOTIFICATION_DISABLED = 30;
+    }
+    // UI action performed by user.
+    optional AdServiceSettingsName action = 2;
+
+    enum AdServicesSettingsDefaultConsent {
+        // fallback when getDefaultConsent failed.
+        CONSENT_UNSPECIFIED = 0;
+        // user was opted-in to PP API by default.
+        PP_API_DEFAULT_OPT_IN = 1;
+        // user was opted-out of PP API by default.
+        PP_API_DEFAULT_OPT_OUT = 2;
+        // user was opted-in to topics by default.
+        TOPICS_DEFAULT_OPT_IN = 3;
+        // user was opted-in to topics by default.
+        TOPICS_DEFAULT_OPT_OUT = 4;
+        // user was opted-in to fledge by default.
+        FLEDGE_DEFAULT_OPT_IN = 5;
+        // user was opted-in to fledge by default.
+        FLEDGE_DEFAULT_OPT_OUT = 6;
+        // user was opted-in to measurement by default.
+        MEASUREMENT_DEFAULT_OPT_IN = 7;
+        // user was opted-in to measurement by default.
+        MEASUREMENT_DEFAULT_OPT_OUT = 8;
+    }
+    // AdServices consents of a user when consent notification was first sent.
+    optional AdServicesSettingsDefaultConsent default_consent = 3;
+
+    // AdId state of a user when consent notification was first sent.
+    enum AdServicesSettingsDefaultAdIdState {
+        // fallback when getDefaultAdId failed.
+        STATE_UNSPECIFIED = 0;
+        // AdId was not zeroed-out when user first received consent notification.
+        AD_ID_ENABLED = 1;
+        // AdId was zeroed-out when user first received consent notification.
+        AD_ID_DISABLED = 2;
     }
 
-    optional AdServiceSettingsName action = 2;
+    optional AdServicesSettingsDefaultAdIdState default_ad_id_state = 4;
+
 }
 
 // Logs daily ambient brightness stats.
@@ -24525,8 +23624,7 @@ message BrightnessConfigurationUpdated {
  * package: vendor/google_clockwork/packages/Media
  */
 message WearMediaOutputSwitcherLaunched {
-    // Name of the media app package from where Output Switcher got triggered
-    // when user clicks on the 'play' button.
+    // Name of the media app package from where Output Switcher got triggered.
     optional string triggering_package_name = 1;
 
     // The operation type for invoking the OutputSwitcher
@@ -24574,7 +23672,7 @@ message WearMediaOutputSwitcherConnectionReported {
     optional bool is_retry = 7;
 
     // For differentiating if the bluetooth device is connected from already
-    // paired device list or from the pair new device flow
+    // paired device list or from the bluetooth settings flow.
     optional bool is_already_paired = 8;
 }
 
@@ -24589,8 +23687,7 @@ message WearMediaOutputSwitcherDeviceScanTriggered {
     // The current status of the scanned device.
     optional com.google.android.wearable.media.routing.ScanState scan_state = 1;
 
-    // Name of the media app package from where Output Switcher got triggered
-    // when user clicks on the 'play' button.
+    // Name of the media app package from where Output Switcher got triggered.
     optional string triggering_package_name = 2;
 
     optional com.google.android.wearable.media.routing.OpType op_type = 3;
@@ -24734,60 +23831,6 @@ message PackageManagerAppsFilterCacheUpdateReported {
 }
 
 /**
- * Logs odsign metrics.
- *
- * Logged from:
- *   frameworks/base/services/core/java/com/android/server/pm/dex/OdsignStatsLogger.java
- */
-message OdsignReported {
-    enum Status {
-        // Unknown value.
-        STATUS_UNSPECIFIED = 0;
-        // All artifacts are generated and signed.
-        STATUS_ALL_OK = 1;
-        // Some artifacts are generated and signed, but odrefresh failed to generate the rest. See
-        // odrefresh metrics for the odrefresh failure.
-        STATUS_PARTIAL_OK = 2;
-        // Odrefresh failed to generate any artifact. See odrefresh metrics for the odrefresh
-        // failure.
-        STATUS_ODREFRESH_FAILED = 3;
-        // Odsign failed when interacting with Keystore.
-        STATUS_KEYSTORE_FAILED = 4;
-        // Odsign failed when initializing certificate.
-        STATUS_CERT_FAILED = 5;
-        // Odsign failed when cleaning up existing artifacts. Note that odrefresh may also clean up
-        // existing artifacts, and failures about that are logged as `STATUS_ODREFRESH_FAILED`.
-        STATUS_CLEANUP_FAILED = 6;
-        // Odsign failed when signing artifacts.
-        STATUS_SIGNING_FAILED = 7;
-    }
-
-    optional Status status = 1;
-}
-
-/**
- * Logs ART metrics that are device-specific (as opposed to app-specific ones logged by
- * ArtDatumReported).
- *
- * Logged from:
- *   art/runtime/metrics/statsd.cc
- */
-message ArtDeviceDatumReported {
-    enum BootImageStatus {
-        // Unknown value.
-        STATUS_UNSPECIFIED = 0;
-        // Boot image(s) are fully usable.
-        STATUS_FULL = 1;
-        // Only the minimal boot image is usable.
-        STATUS_MINIMAL = 2;
-        // No boot image is usable.
-        STATUS_NONE = 3;
-    }
-
-    optional BootImageStatus boot_image_status = 1;
-}
-
-/**
 * Logged during the watch face editing session in Wear Services
 * This atom will log the duration with SessionStateEnum#END.
 *
@@ -24803,6 +23846,9 @@ message WsWatchFaceEdited {
 
    // Enum to depict the source of the request. Values (PHONE, WATCH)
    optional android.app.wearservices.RequestSource request_source = 3;
+
+   // Component package for watch face.
+   optional int32 component_package_uid = 4 [(is_uid) = true];
 }
 
 /**
@@ -24857,15 +23903,9 @@ message WsTileListChanged {
     // The event in result of which tile list has changed.
     optional Event event = 3;
 
-    enum RequestSource {
-        SOURCE_UNKNOWN = 0;
-        SOURCE_PHONE = 1;
-        SOURCE_WATCH = 2;
-    }
-
     // Where a tile has been changed from. When changed on the companion equals
-    // to SOURCE_PHONE, otherwise if it's changed from the watch SOURCE_WATCH.
-    optional RequestSource request_source = 4;
+    // to the phone source, otherwise watch source if it's changed from the watch.
+    optional android.app.wearservices.RequestSource request_source = 4;
 }
 
 /**
@@ -24907,33 +23947,40 @@ message GetTypeAccessedWithoutPermission{
   optional string type = 4;
 }
 
-/** Logged when a complication is changed on a watch face. */
+/** Logged when a complication is changed on a watch face. Both
+  data for complication that is being placed in the complication
+  slot (we call is new here) and for complication that is being
+  replaced (we call is old) is reported.
+*/
 message WsWatchFaceComplicationSetChanged {
-  enum Event {
-    EVENT_UNKNOWN = 0;
-    COMPLICATION_ADDED = 1;
-    COMPLICATION_REMOVED = 2;
-  }
-  // Complication component package uid.
-  optional int32 complication_component_package_uid = 1 [(is_uid) = true];
-
-  // Complication component class name.
-  optional string complication_component_class_name = 2;
-
   // Watch face package uid
-  optional int32 watch_face_package_uid = 3 [(is_uid) = true];
+  optional int32 watch_face_package_uid = 1 [(is_uid) = true];
 
-  optional Event event = 4;
+  // Complication component package uid for complication that is being replaced.
+  // Equals to -1 if new complication is placed on previously empty slot.
+  optional int32 old_complication_component_package_uid = 2 [(is_uid) = true];
 
-  enum RequestSource {
-    SOURCE_UNKNOWN = 0;
-    SOURCE_PHONE = 1;
-    SOURCE_WATCH = 2;
-  }
+  // Complication component class name for complication that is being replaced.
+  // Equals to empty string if new complication is placed on previously empty slot.
+  optional string old_complication_component_class_name = 3;
+
+  // Complication component package uid for new complication.
+  // Equals to -1 if complication is removed from complication slot.
+  optional int32 new_complication_component_package_uid = 4 [(is_uid) = true];
+
+  // Complication component class name for new complication.
+  // Equals to empty string if complication is removed from complication slot.
+  optional string new_complication_component_class_name = 5;
 
   // Where a complication has been changed from. When changed on the companion equals
   // to SOURCE_PHONE, otherwise if it's changed from the watch SOURCE_WATCH.
-  optional RequestSource request_source = 5;
+  optional android.app.wearservices.RequestSource request_source = 6;
+
+  // Old complication type.
+  optional int32 old_complication_type = 7;
+
+  // New complication type.
+  optional int32 new_complication_type = 8;
 }
 
 /** Snapshot of all active complications on the current watch face.
@@ -24946,87 +23993,11 @@ message WsActiveWatchFaceComplicationSetSnapshot {
   // Complication component class name.
   repeated string complication_component_class_name = 2;
 
+  // Complication type.
+  repeated int32 complication_type = 4;
+
   // Active watch face package uid.
   optional int32 watch_face_package_uid = 3 [(is_uid) = true];
-}
-
-/**
- * Logs when a MediaDrm object is created.
- *
- * Logged from:
- *   frameworks/av/drm/libmediadrm/DrmHal.cpp
- */
-message MediaDrmCreated {
-  // UUID of the crypto scheme.
-  optional int64 uuid_lsb = 1;
-  optional int64 uuid_msb = 2;
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm object; it has no device or user association.
-  optional int64 object_nonce_lsb = 3;
-  optional int64 object_nonce_msb = 4;
-  // Version code if MediaDrm plugin is on an apex.
-  optional int64 apex_version = 5;
-}
-
-/**
- * Logs when a MediaDrm object encountered an error.
- *
- * Logged from:
- *   frameworks/av/drm/libmediadrm/DrmHal.cpp
- */
-message MediaDrmErrored {
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm object; it has no device or user association.
-  optional int64 object_nonce_lsb = 1;
-  optional int64 object_nonce_msb = 2;
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm session; it has no device or user association.
-  optional int64 session_nonce_lsb = 3;
-  optional int64 session_nonce_msb = 4;
-  // The API that triggered the error.
-  optional android.media.drm.DrmApi api = 5;
-  // The encountered framework error.
-  optional android.media.drm.Status error_code = 6;
-  // Underlying plugin-specific (content decryption module) error.
-  optional int32 cdm_err = 7;
-  // Underlying OEM-specific error.
-  optional int32 oem_err = 8;
-}
-
-/**
- * Logs when a MediaDrm session is opened.
- *
- * Logged from:
- *   frameworks/av/drm/libmediadrm/DrmHal.cpp
- */
-message MediaDrmSessionOpened {
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm object; it has no device or user association.
-  optional int64 object_nonce_lsb = 1;
-  optional int64 object_nonce_msb = 2;
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm session; it has no device or user association.
-  optional int64 session_nonce_lsb = 3;
-  optional int64 session_nonce_msb = 4;
-  // Input security level to MediaDrm#openSession.
-  optional android.media.drm.SecurityLevel requested_security_level = 5;
-  // Actual security level of the opened session.
-  optional android.media.drm.SecurityLevel opened_security_level = 6;
-}
-
-/**
- * Logs when a MediaDrm session is closed.
- *
- * Logged from:
- *   frameworks/av/drm/libmediadrm/DrmHal.cpp
- */
-message MediaDrmSessionClosed {
-  // Randomly generated, globally unique 128 bit random number tied
-  // to a MediaDrm session; it has no device or user association.
-  optional int64 session_nonce_lsb = 1;
-  optional int64 session_nonce_msb = 2;
-  // Duration between session open-close in ms.
-  optional int64 session_lifespan_ms = 3;
 }
 
 message UnsafeIntentEventReported {
@@ -25060,4 +24031,11 @@ message UnsafeIntentEventReported {
     optional string data_scheme = 8;
     // Is the unsafe intent event blocked by the system.
     optional bool is_blocked = 9;
+}
+
+/**
+ * Snapshot of all favorite watch faces from the watch.
+ */
+message WsFavouriteWatchFaceListSnapshot {
+  repeated string watch_face_component_name = 1;
 }

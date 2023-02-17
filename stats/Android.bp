@@ -25,9 +25,13 @@ enum_protos = [
     "enums/adservices/fledge/*.proto",
     "enums/anr/*.proto",
     "enums/app/**/*.proto",
+    "enums/autofill/**/*.proto",
     "enums/contexthub/*.proto",
+    "enums/corenetworking/**/*.proto",
     "enums/debug/*.proto",
+    "enums/display/*.proto",
     "enums/hardware/**/*.proto",
+    "enums/healthfitness/**/*.proto",
     "enums/hotword/*.proto",
     "enums/jank/*.proto",
     "enums/media/**/*.proto",
@@ -64,6 +68,7 @@ enum_protos = [
     "enums/telephony/*.proto",
     "enums/uwb/*.proto",
     "enums/view/**/*.proto",
+    "enums/wear/media/*.proto",
     "enums/wifi/*.proto",
     ":data_stall_event_proto",
     ":device_policy_proto",
@@ -83,14 +88,35 @@ atom_protos = [
     "attribution_node.proto",
     "atoms/adpf/*.proto",
     "atoms/agif/*.proto",
+    "atoms/art/*.proto",
+    "atoms/bluetooth/*.proto",
+    "atoms/corenetworking/**/*.proto",
+    "atoms/autofill/*.proto",
+    "atoms/credentials/*.proto",
+    "atoms/display/*.proto",
+    "atoms/expresslog/*.proto",
+    "atoms/framework/*.proto",
     "atoms/gps/*.proto",
+    "atoms/grammaticalinflection/*.proto",
     "atoms/hardware/biometrics/*.proto",
+    "atoms/healthfitness/**/*.proto",
     "atoms/hotword/*.proto",
     "atoms/locale/*.proto",
+    "atoms/wearsysui/*.proto",
     "atoms/location/*.proto",
     "atoms/view/inputmethod/*.proto",
     "atoms/placeholder/*.proto",
-    "atoms/usb/*.proto"
+    "atoms/settings/*.proto",
+    "atoms/sysui/*.proto",
+    "atoms/usb/*.proto",
+    "atoms/providers/mediaprovider/*.proto",
+    "atoms/devicelogs/*.proto",
+    "atoms/kernel/*.proto",
+    "atoms/wearservices/*.proto",
+    "atoms/wear/media/*.proto",
+    "atoms/media/*.proto",
+    "atoms/adservices/*.proto",
+    "atoms/wearpas/*.proto",
 ]
 
 cc_library_host_shared {
@@ -118,6 +144,13 @@ filegroup {
     name: "libstats_internal_protos",
     srcs: [
         ":libstats_atoms_proto",
+        "atom_field_options.proto",
+    ],
+}
+
+filegroup {
+    name: "libstats_atom_options_protos",
+    srcs: [
         "atom_field_options.proto",
     ],
 }

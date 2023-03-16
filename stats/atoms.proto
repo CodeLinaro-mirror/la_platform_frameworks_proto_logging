@@ -998,6 +998,7 @@ message Atom {
     extensions 647; // AppDataSharingUpdatesNotificationInteraction app_data_sharing_updates_notification_interaction
     extensions 648; // AppDataSharingUpdatesFragmentViewed app_data_sharing_updates_fragment_viewed
     extensions 649; // AppDataSharingUpdatesFragmentActionReported app_data_sharing_updates_fragment_action_reported
+    extensions 650; // DailykeepaliveInfoReported daily_keepalive_info_reported
     extensions 9999; // Atom9999 atom_9999
 
     // Pulled events will start at field 10000.
@@ -1219,6 +1220,12 @@ message Atom {
     extensions 10179; // QnsHandoverPingpong qns_handover_pingpong
     extensions 10180; // EmergencyNumbersInfo emergency_numbers_info
     extensions 10181; // MteState mte_state
+    extensions 10182; // SatelliteController satellite_controller
+    extensions 10183; // SatelliteSession satellite_session
+    extensions 10184; // SatelliteIncomingDatagram satellite_incoming_datagram
+    extensions 10185; // SatelliteOutgoingDatagram satellite_outgoing_datagram
+    extensions 10186; // SatelliteProvision satellite_provision
+    extensions 10187; // SatelliteSosMessageRecommender satellite_sos_message_recommender
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -13948,6 +13955,11 @@ message CameraActionEvent {
     // Video stabilization mode
     // Original type: uint8_t
     optional int32 video_stabilization_mode = 21 [default = -1];
+
+    // Identifier to correlate different Action events to each other
+    // Not unique. Must be used with build fingerprint to generate a
+    // good enough identifier.
+    optional int64 log_id = 22;
 }
 
 /**
@@ -19582,6 +19594,8 @@ message InputEventLatencySketch {
 // Each pull creates multiple atoms. One for each incremental package.
 message InstalledIncrementalPackage {
     optional int32 uid = 1 [(is_uid) = true];
+    optional bool is_loading = 2;
+    optional int64 loading_completed_timestamp = 3;
 }
 
 /**

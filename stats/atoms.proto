@@ -1007,6 +1007,7 @@ message Atom {
     extensions 658; // ExpressUidHistogramSampleReported express_uid_histogram_sample_reported
     extensions 659; // AuotifllFieldClassificationEventReported autofill_field_classification_event_reported
     extensions 660; // TestExtensionAtomReported test_extension_atom_reported
+    extensions 661; // WifiSelfRecoveryTriggered wifi_self_recovery_triggered
     extensions 9999; // Atom9999 atom_9999
 
     // Pulled events will start at field 10000.
@@ -14876,7 +14877,33 @@ message AppFreezeChanged {
         PROCESS_END = 12;
     }
 
-    optional OomAdjReason unfreeze_reason = 5;
+    // Deprecated, use unfreeze_reason_v2.
+    optional OomAdjReason unfreeze_reason = 5 [ deprecated = true ];
+
+    // The list of reason should be kept in sync with @UnfreezeReason in CachedAppOptimizer.java.
+    enum UnfreezeReason {
+        UFR_NONE = 0;
+        UFR_ACTIVITY = 1;
+        UFR_FINISH_RECEIVER = 2;
+        UFR_START_RECEIVER = 3;
+        UFR_BIND_SERVICE = 4;
+        UFR_UNBIND_SERVICE = 5;
+        UFR_START_SERVICE = 6;
+        UFR_GET_PROVIDER = 7;
+        UFR_REMOVE_PROVIDER = 8;
+        UFR_UI_VISIBILITY = 9;
+        UFR_ALLOWLIST = 10;
+        UFR_PROCESS_BEGIN = 11;
+        UFR_PROCESS_END = 12;
+        UFR_TRIM_MEMORY = 13;
+        UFR_PING = 15;
+        UFR_FILE_LOCKS = 16;
+        UFR_FILE_LOCK_CHECK_FAILURE = 17;
+        UFR_BINDER_TXNS = 18;
+        UFR_FEATURE_FLAGS = 19;
+    }
+
+    optional UnfreezeReason unfreeze_reason_v2 = 6;
 }
 
 /**
@@ -21593,6 +21620,7 @@ message AdServicesApiCalled {
     //  * resetAllAdSelectionConfigRemoteOverrides()
     //  * setAppInstallAdvertisers()
     //  * reportInteraction()
+    //  * updateAdCounterHistogram()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -21643,6 +21671,7 @@ message AdServicesApiCalled {
         SELECT_ADS_FROM_OUTCOMES = 21;
         SET_APP_INSTALL_ADVERTISERS = 22;
         REPORT_INTERACTION = 23;
+        UPDATE_AD_COUNTER_HISTOGRAM = 24;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];

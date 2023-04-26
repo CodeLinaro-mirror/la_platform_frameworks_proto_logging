@@ -44,6 +44,7 @@ import "frameworks/proto_logging/stats/atoms/usb/usb_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/view/inputmethod/inputmethod_atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
 import "frameworks/proto_logging/stats/enums/adservices/fledge/enums.proto";
+import "frameworks/proto_logging/stats/enums/adservices/measurement/enums.proto";
 import "frameworks/proto_logging/stats/enums/anr/enums.proto";
 import "frameworks/proto_logging/stats/enums/app/enums.proto";
 import "frameworks/proto_logging/stats/enums/app/job/enums.proto";
@@ -61,6 +62,7 @@ import "frameworks/proto_logging/stats/enums/bluetooth/leaudio/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/contexthub/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
+import "frameworks/proto_logging/stats/enums/display/enums.proto";
 import "frameworks/proto_logging/stats/enums/hardware/biometrics/enums.proto";
 import "frameworks/proto_logging/stats/enums/jank/enums.proto";
 import "frameworks/proto_logging/stats/enums/media/audio/enums.proto";
@@ -925,7 +927,7 @@ message Atom {
         wearsysui.WearOobeStateChanged wear_oobe_state_changed = 595 [(module) = "framework"];
         wearservices.WsNotificationUpdated ws_notification_updated = 596
             [(module) = "wearservices"];
-        display.ScreenBrightnessChangedV2 screen_brightness_changed_v2 = 597 [(module) = "framework"];
+        // reserved 597
         corenetworking.connectivity.NetworkValidationFailureStatsDailyReported
             network_validation_failure_stats_daily_reported = 601 [(module) = "connectivity"];
         wearservices.WsComplicationTapped ws_complication_tapped = 602 [(module) = "wearservices"];
@@ -1017,6 +1019,10 @@ message Atom {
     extensions 670; // CredentialManagerBrowsedAuthenticationClicked credential_manager_auth_click_reported
     extensions 671; // CredentialManagerApiV2Called credential_manager_apiv2_called
     extensions 672; // TestRestrictedAtomReported test_restricted_atom_reported
+    extensions 673; // AdServicesMeasurementDelayedSourceRegistration ad_services_measurement_delayed_source_registration
+    extensions 674; // AdServicesMeasurementAttribution ad_services_measurement_attribution
+    extensions 675; // AdServicesMeasurementJobs ad_services_measurement_jobs
+    extensions 676; // AdServicesMeasurementWipeout ad_services_measurement_wipeout
     extensions 9999; // Atom9999 atom_9999
 
     // Pulled events will start at field 10000.
@@ -1251,7 +1257,7 @@ message Atom {
     // DO NOT USE field numbers above 100,000 in AOSP.
     // Field numbers 100,000 - 199,999 are reserved for non-AOSP (e.g. OEMs) to use.
     // Field numbers 200,000 and above are reserved for future use; do not use them at all.
-    reserved 83, 360 to 363, 492, 10008, 10036, 10040, 10041, 21004, 21005;
+    reserved 83, 360 to 363, 492, 597, 10008, 10036, 10040, 10041, 21004, 21005;
 }
 
 /*
@@ -1270,9 +1276,8 @@ message Atom {
  *     underscore_separated name as defined in Atom.
  *   - If an atom represents work that can be attributed to an app, there can
  *     be exactly one AttributionChain field. It must be field number 1.
- *   - A field that is a uid should be a string field, tagged with the [xxx]
- *     annotation. The generated code on android will be represented by UIDs,
- *     and those UIDs will be translated in xxx to those strings.
+ *   - A field that is a uid should be an int32 field, tagged with the
+ *     [(is_uid) = true] annotation.
  *
  * CONVENTIONS:
  *   - Events are past tense. e.g. ScreenStateChanged, not ScreenStateChange.
@@ -21567,6 +21572,10 @@ message AdServicesMeasurementReportsUploaded {
     }
 
     optional ReportUploadStatus response_code = 2;
+    optional android.adservices.service.measurement.ReportUploadFailureType failure_type = 3;
+    optional android.adservices.service.measurement.ReportUploadMethod upload_method = 4;
+    // delay (in milliseconds) between scheduled delivery time and actual delivery time.
+    optional int64 reporting_delay_millis = 5;
 }
 
 /**
@@ -21582,6 +21591,12 @@ message AdServicesMeasurementRegistrations {
     optional RegistrationType type = 1;
     optional int64 response_size_in_bytes = 2;
     optional string adtech_url_domain_if_size_above_threshold = 3;
+    optional android.adservices.service.measurement.SourceType source_type = 4;
+    optional android.adservices.service.measurement.RegistrationSurfaceType surface_type = 5;
+    optional android.adservices.service.measurement.Status status = 6;
+    optional android.adservices.service.measurement.RegistrationFailureType failure_type = 7;
+    // delay (in milliseconds) between registration queue request and the time it gets processed
+    optional int64 registration_delay_millis = 8;
 }
 
 /**
@@ -22933,8 +22948,53 @@ message DisplayBrightnessChanged {
     // Whether adaptive brightness is enabled.
     optional bool adaptive_brightness_enabled = 10;
 
+    // Historical: replaced by entire_reason after 2023-04-10
+    optional Reason reason = 11 [deprecated = true];
+
     // Reason that triggered the brightness event to occur.
-    optional Reason reason = 11;
+    optional android.display.DisplayBrightnessChangeReasonEnum entire_reason = 12;
+
+    // New brightness bucket index, from frameworks/proto_logging/stats/enums/display/enums.proto.
+    optional android.display.DisplayBrightnessRangeEnum bucket_index = 13;
+
+    // Brightness is at maximum allowable value regarding the current context.
+    optional bool brightness_at_max = 14;
+
+    // Whether HBM mode is enabled due to sunlight
+    optional bool hbm_mode_sunlight = 15;
+
+    // Whether HBM mode is enabled due to HDR
+    optional bool hbm_mode_hdr = 16;
+
+    // Whether modified by low power mode.
+    optional bool modified_by_low_power_mode = 17;
+
+    // Value defined in frameworks/base/core/java/android/hardware/display/BrightnessInfo.java
+    // BRIGHTNESS_MAX_REASON_NONE = 0
+    // BRIGHTNESS_MAX_REASON_THERMAL = 1
+    // BRIGHTNESS_MAX_REASON_* defined in the future
+    optional int32 throttling_reason = 18;
+
+    // Whether modified by dimming.
+    optional bool modified_by_dimming = 19;
+
+    // Whether Reduce Bright Colors (RBC) is enabled.
+    optional bool rbc_enabled = 20;
+
+    // Whether ambient lux is invalid.
+    optional bool ambient_lux_invalid = 21;
+
+    // Whether doze scale applied for auto brightness.
+    optional bool doze_scale_applied = 22;
+
+    // Whether the value is set by the user.
+    optional bool set_by_user = 23;
+
+    // Whether idle mode is active.
+    optional bool idle_mode_active= 24;
+
+    // Whether low power mode is enabled.
+    optional bool low_power_mode_enabled= 25;
 }
 
 

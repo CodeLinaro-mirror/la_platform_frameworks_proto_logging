@@ -224,7 +224,7 @@ message Atom {
                 64 [(module) = "sysui"];
         AppDied app_died = 65 [(module) = "framework"];
         ResourceConfigurationChanged resource_configuration_changed = 66 [(module) = "framework"];
-        BluetoothEnabledStateChanged bluetooth_enabled_state_changed = 67 [(module) = "framework"];
+        BluetoothEnabledStateChanged bluetooth_enabled_state_changed = 67 [(module) = "bluetooth"];
         BluetoothConnectionStateChanged bluetooth_connection_state_changed =
                 68 [(module) = "bluetooth"];
         GpsSignalQualityChanged gps_signal_quality_changed = 69 [(module) = "framework"];
@@ -5773,6 +5773,10 @@ message NotificationReported {
 
     // Field for tracking whether the notification is non-dismissible
     optional bool is_non_dismissible = 25;
+
+    // Time elapsed between the notify() API call and the NLSes being told about the notification.
+    // Will be 0 for NotificationReported protos that do not correspond to a notify() call.
+    optional int64 post_duration_millis = 26;
 }
 
 /**
@@ -22141,6 +22145,9 @@ message AutofillPresentationEventReported {
 
   // The selection process of this dataset.
   optional autofill.DatasetPickedReason selected_dataset_picked_reason = 27;
+
+  // Which detection was preferred
+  optional autofill.DetectionPreference detection_preference = 28;
 }
 
 // Tells how Autofill dataset was/will-be displayed.

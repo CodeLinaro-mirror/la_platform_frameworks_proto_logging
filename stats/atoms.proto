@@ -1048,6 +1048,9 @@ message Atom {
     extensions 700; // WifiStateChanged wifi_state_changed
     extensions 701; // HdmiEarcStatusReported hdmi_earc_status_reported
     extensions 702; // AdServicesConsentMigrated ad_services_consent_migrated
+    extensions 703; // CronetEngineCreated cronet_engine_created
+    extensions 704; // CronetTrafficReported cronet_traffic_reported
+
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1489,7 +1492,7 @@ message ProcessState {
   optional int32 fgs_seconds = 7;
   optional int32 bound_top_seconds = 8;
   optional int32 bound_fgs_seconds = 9;
-  optional int32 important_foreground_seconds = 10;
+  optional int32 important_fg_bg_seconds = 10;
   optional int32 cached_seconds = 11;
   optional int32 frozen_seconds = 12;
   optional int32 other_seconds = 13;
@@ -6509,6 +6512,12 @@ message ServiceRequestEventReported {
 
     /** The package name of the service lunch request */
     optional string requester_package_name = 11;
+
+    /** The process state of the requester */
+    optional android.app.ProcessStateEnum requester_process_state = 12;
+
+    /** The process state of the service host before this service request */
+    optional android.app.ProcessStateEnum service_process_state = 13;
 }
 
 /**
@@ -6574,6 +6583,9 @@ message BroadcastDeliveryEventReported {
 
     /** The procstate of the broadcast sender */
     optional android.app.ProcessStateEnum sender_proc_state = 16;
+
+    /** The procstate of the broadcast receiver before receiving this broadcast */
+    optional android.app.ProcessStateEnum receiver_process_state = 17;
 }
 
 /**
@@ -6602,6 +6614,12 @@ message ProviderAcquisitionEventReported {
 
     /** The package name of the content provider client who makes the request. */
     optional string client_package_name = 6;
+
+    /** The process state of the client */
+    optional android.app.ProcessStateEnum client_process_state = 7;
+
+    /** The process state of the content provider host before being acquired */
+    optional android.app.ProcessStateEnum provider_process_state = 8;
 }
 
 /**
@@ -21691,6 +21709,7 @@ message AdServicesApiCalled {
     //  * setAppInstallAdvertisers()
     //  * reportInteraction()
     //  * updateAdCounterHistogram()
+    //  * fetchAndJoinCustomAudience()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -21742,6 +21761,7 @@ message AdServicesApiCalled {
         SET_APP_INSTALL_ADVERTISERS = 22;
         REPORT_INTERACTION = 23;
         UPDATE_AD_COUNTER_HISTOGRAM = 24;
+        FETCH_AND_JOIN_CUSTOM_AUDIENCE = 25;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];

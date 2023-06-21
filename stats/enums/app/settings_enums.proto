@@ -2387,6 +2387,12 @@ enum PageId {
     // OS: P
     DIALOG_BLUETOOTH_DISABLE_A2DP_HW_OFFLOAD = 1441;
 
+    // OPEN: Settings -> Developer Options -> Disable Bluetooth A2DP Sink
+    // A2DP Role
+    // CATEGORY: SETTINGS
+    // OS: S
+    DIALOG_A2DP_SINK_DISABLE = 1458;
+
     // OPEN: Settings homepage
     SETTINGS_HOMEPAGE = 1502;
 

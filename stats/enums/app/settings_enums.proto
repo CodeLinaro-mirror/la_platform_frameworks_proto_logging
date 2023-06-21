@@ -12,6 +12,10 @@
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
+ *
+ * Changes from Qualcomm Innovation Center, Inc. are provided under the following license:
+ * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
+ * SPDX-License-Identifier: BSD-3-Clause-Clear
  */
 
 syntax = "proto2";
@@ -2642,6 +2646,12 @@ enum PageId {
     // CATEGORY: SETTINGS
     // OS: P
     DIALOG_BLUETOOTH_DISABLE_A2DP_HW_OFFLOAD = 1441;
+
+    // OPEN: Settings -> Developer Options -> Disable Bluetooth A2DP Sink
+    // A2DP Role
+    // CATEGORY: SETTINGS
+    // OS: S
+    DIALOG_A2DP_SINK_DISABLE = 1458;
 
     // OPEN: Settings homepage
     SETTINGS_HOMEPAGE = 1502;

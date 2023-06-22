@@ -254,38 +254,44 @@ message SoftApStopped {
  * Logged when wifi lock is released
  */
 message WifiLockReleased {
-    // The AttributionNode to identify the caller
-    repeated AttributionNode attribution_node = 1;
+    // Attribution tag of the caller
+    optional string attribution_tag = 1;
+    // UID of the caller
+    optional int32 uid = 2;
     // Permission model of the caller
-    optional android.net.wifi.WifiCallerType caller_type = 2;
+    optional android.net.wifi.WifiCallerType caller_type = 3;
     // Lock mode
-    optional android.net.wifi.WifiModeEnum mode = 3;
+    optional android.net.wifi.WifiModeEnum mode = 4;
     // For how long the lock is acquired in milliseconds
-    optional int64 acquired_duration_ms = 4;
+    optional int32 acquired_duration = 5;
     // Whether power save disable is allowed during lock acquire
-    optional bool is_powersave_disable_allowed = 5;
+    optional bool is_powersave_disable_allowed = 6;
     // Whether the application which acquired the lock is exempted from screen ON
-    optional bool is_app_exempted_from_screen_on = 6;
+    optional bool is_app_exempted_from_screen_on = 7;
     // Whether the application which acquired the lock is exempted from being foreground
-    optional bool is_app_exempted_from_foreground = 7;
+    optional bool is_app_exempted_from_foreground = 8;
 }
 
 /**
  * Logged when wifi lock is deactivated
  */
 message WifiLockDeactivated {
-    // The AttributionNode to identify the caller
-    repeated AttributionNode attribution_node = 1;
+    // Attribution tag of the caller
+    optional string attribution_tag = 1;
+    // UID of the caller
+    optional int32 uid = 2;
+    // Permission model of the caller
+    optional android.net.wifi.WifiCallerType caller_type = 3;
     // Lock mode
-    optional android.net.wifi.WifiModeEnum mode = 2;
+    optional android.net.wifi.WifiModeEnum mode = 4;
     // For how long the lock is activated in milliseconds
-    optional int64 activated_duration_ms = 3;
+    optional int32 activated_duration = 5;
     // Whether power save disable is allowed during the lock activation
-    optional bool is_powersave_disable_allowed = 4;
+    optional bool is_powersave_disable_allowed = 6;
     // Whether the application which activated the lock is exempted from screen ON
-    optional bool is_exempted_from_screen_on = 5;
+    optional bool is_exempted_from_screen_on = 7;
     // Whether the application which activated the lock is exempted from being foreground
-    optional bool is_exempted_from_foreground = 6;
+    optional bool is_exempted_from_foreground = 8;
 }
 
 /**

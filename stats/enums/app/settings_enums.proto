@@ -4019,6 +4019,11 @@ enum PageId {
     // OS: U
     ACCOUNT_DETAIL = 2031;
 
+    // OPEN: Settings > About phone -> Battery information
+    // CATEGORY: SETTINGS
+    // OS: U
+    SETTINGS_BATTERY_INFORMATION = 2032;
+
     // OPEN: Settings > Wireless > VPN
     // CATEGORY: SETTINGS
     // OS: U

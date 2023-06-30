@@ -20,6 +20,7 @@ package android.os.statsd.wifi;
 
 import "frameworks/proto_logging/stats/atom_field_options.proto";
 import "frameworks/proto_logging/stats/atoms.proto";
+import "frameworks/proto_logging/stats/enums/stats/connectivity/network_stack.proto";
 import "frameworks/proto_logging/stats/enums/wifi/enums.proto";
 import "frameworks/proto_logging/stats/attribution_node.proto";
 
@@ -49,6 +50,8 @@ extend Atom {
     // Pull metrics
     optional WifiAwareCapabilities wifi_aware_capabilities = 10190 [(module) = "wifi"];
     optional WifiModuleInfo wifi_module_info = 10193 [(module) = "wifi"];
+    optional WifiSettingInfo wifi_setting_info = 10194 [(module) = "wifi"];
+    optional WifiComplexSettingInfo wifi_complex_setting_info = 10195 [(module) = "wifi"];
 }
 
 /**
@@ -221,10 +224,6 @@ message SoftApStopped {
         STOP_EVENT_HOSTAPD_FAILURE = 4;
         // Stopped due to no usage timeout
         STOP_EVENT_NO_USAGE_TIMEOUT = 5;
-        // Single DBS instance stopped due to no usage timeout
-        STOP_EVENT_NO_USAGE_TIMEOUT_ONE_INSTANCE = 6;
-        // Single DBS instance stopped due to failure
-        STOP_EVENT_INSTANCE_FAILURE = 7;
     }
     // Soft AP stop event
     optional StopEvent stop_event = 1;
@@ -248,50 +247,52 @@ message SoftApStopped {
     optional android.net.wifi.WifiStandard standard = 10;
     // Max num of associated clients for the entire session
     optional int32 max_clients = 11;
+    // Whether or not the opportunistic no usage timeout for DBS is enabled
+    optional bool is_dbs_timeout_enabled = 12;
+    // Band of the DBS instance that failed, if any
+    optional bool dbs_instance_failure_band = 13;
+    // Band of the DBS instance that timed out, if any
+    optional bool dbs_instance_timeout_band = 14;
+    // Upstream transport type at the time of stopping
+    optional android.stats.connectivity.TransportType upstream_transport = 15;
 }
 
 /**
  * Logged when wifi lock is released
  */
 message WifiLockReleased {
-    // Attribution tag of the caller
-    optional string attribution_tag = 1;
-    // UID of the caller
-    optional int32 uid = 2;
+    // The AttributionNode to identify the caller
+    repeated AttributionNode attribution_node = 1;
     // Permission model of the caller
-    optional android.net.wifi.WifiCallerType caller_type = 3;
+    optional android.net.wifi.WifiCallerType caller_type = 2;
     // Lock mode
-    optional android.net.wifi.WifiModeEnum mode = 4;
+    optional android.net.wifi.WifiModeEnum mode = 3;
     // For how long the lock is acquired in milliseconds
-    optional int32 acquired_duration = 5;
+    optional int64 acquired_duration_ms = 4;
     // Whether power save disable is allowed during lock acquire
-    optional bool is_powersave_disable_allowed = 6;
+    optional bool is_powersave_disable_allowed = 5;
     // Whether the application which acquired the lock is exempted from screen ON
-    optional bool is_app_exempted_from_screen_on = 7;
+    optional bool is_app_exempted_from_screen_on = 6;
     // Whether the application which acquired the lock is exempted from being foreground
-    optional bool is_app_exempted_from_foreground = 8;
+    optional bool is_app_exempted_from_foreground = 7;
 }
 
 /**
  * Logged when wifi lock is deactivated
  */
 message WifiLockDeactivated {
-    // Attribution tag of the caller
-    optional string attribution_tag = 1;
-    // UID of the caller
-    optional int32 uid = 2;
-    // Permission model of the caller
-    optional android.net.wifi.WifiCallerType caller_type = 3;
+    // The AttributionNode to identify the caller
+    repeated AttributionNode attribution_node = 1;
     // Lock mode
-    optional android.net.wifi.WifiModeEnum mode = 4;
+    optional android.net.wifi.WifiModeEnum mode = 2;
     // For how long the lock is activated in milliseconds
-    optional int32 activated_duration = 5;
+    optional int64 activated_duration_ms = 3;
     // Whether power save disable is allowed during the lock activation
-    optional bool is_powersave_disable_allowed = 6;
+    optional bool is_powersave_disable_allowed = 4;
     // Whether the application which activated the lock is exempted from screen ON
-    optional bool is_exempted_from_screen_on = 7;
+    optional bool is_exempted_from_screen_on = 5;
     // Whether the application which activated the lock is exempted from being foreground
-    optional bool is_exempted_from_foreground = 8;
+    optional bool is_exempted_from_foreground = 6;
 }
 
 /**
@@ -386,4 +387,42 @@ message WifiStateChanged {
     optional bool wifi_wake_enabled = 2;
     // If the state change was due to Wi-Fi Wake
     optional bool enabled_by_wifi_wake = 3;
+}
+
+/**
+ * Pulled to indicate a single boolean Wifi setting.
+ */
+message WifiSettingInfo {
+    enum SettingName {
+        WIFI_SCAN_ALWAYS_AVAILABLE = 0;
+        WIFI_SCAN_THROTTLE = 1;
+        WIFI_SCORING = 2;
+        WIFI_PASSPOINT = 3;
+        WIFI_WAKE = 4;
+        WIFI_ENHANCED_MAC_RANDOMIZATION = 5;
+        WIFI_NETWORKS_AVAILABLE_NOTIFICATION = 6;
+        LOCATION_MODE = 7;
+    }
+
+    // Name of the Wifi setting
+    optional SettingName setting_name = 1;
+    // Whether the setting is enabled
+    optional bool enabled = 2;
+}
+
+/**
+ * Pulled to indicate a single non-boolean Wifi setting.
+ */
+message WifiComplexSettingInfo {
+    enum MultiInternetMode {
+        // Simultaneous connection to multiple APs is disabled
+        MULTI_INTERNET_MODE_DISABLED = 0;
+        // Enabled but restricted to a single network on multiple bands
+        MULTI_INTERNET_MODE_DBS_AP = 1;
+        // Enabled and allowed to connect to multiple APs using different bands
+        MULTI_INTERNET_MODE_MULTI_AP = 2;
+    }
+
+    // Wifi multi-internet mode
+    optional MultiInternetMode multi_internet_mode = 1;
 }

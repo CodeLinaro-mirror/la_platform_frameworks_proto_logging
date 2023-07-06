@@ -1040,15 +1040,24 @@ message Atom {
     extensions 692; // WifiLocalOnlyRequestReceived wifi_local_only_request_received
     extensions 693; // WifiLocalOnlyRequestScanTriggered wifi_local_only_request_scan_triggered
     extensions 694; // WifiThreadTaskExecuted wifi_thread_task_executed
+    extensions 695; // AdServicesMeasurementAdIdMatchForDebugKeys ad_services_ad_id_match_for_debug_keys
     extensions 696; // BluetoothProfileConnectionAttempted bluetooth_profile_connection_attempted
+    extensions 697; // AdServicesEnrollmentDataStored ad_services_enrollment_data_stored
+    extensions 698; // AdServicesEnrollmentFileDownloaded ad_services_enrollment_file_downloaded
+    extensions 699; // AdServicesEnrollmentMatched ad_services_enrollment_matched
     extensions 700; // WifiStateChanged wifi_state_changed
+    extensions 701; // HdmiEarcStatusReported hdmi_earc_status_reported
     extensions 702; // AdServicesConsentMigrated ad_services_consent_migrated
+    extensions 703; // CronetEngineCreated cronet_engine_created
+    extensions 704; // CronetTrafficReported cronet_traffic_reported
+    extensions 705; // DreamSettingChanged dream_setting_changed
+
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10191
+    // Next: 10192
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1275,7 +1284,11 @@ message Atom {
     extensions 10188; // UwbActivityInfo uwb_activity_info
     extensions 10189; // CachedAppsHighWaterMark cached_apps_high_watermark
     extensions 10190; // WifiAwareCapabilities wifi_aware_capabilities
+    extensions 10191; // TouchpadUsage touchpad_usage
+    extensions 10192; // DreamSettingSnapshot dream_setting_snapshot
     extensions 10193; // WifiModuleInfo wifi_module_info
+    extensions 10194; // WifiSettingInfo wifi_setting_info
+    extensions 10195; // WifiComplexSettingInfo wifi_complex_setting_info
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -1484,7 +1497,7 @@ message ProcessState {
   optional int32 fgs_seconds = 7;
   optional int32 bound_top_seconds = 8;
   optional int32 bound_fgs_seconds = 9;
-  optional int32 important_foreground_seconds = 10;
+  optional int32 important_fg_bg_seconds = 10;
   optional int32 cached_seconds = 11;
   optional int32 frozen_seconds = 12;
   optional int32 other_seconds = 13;
@@ -5799,6 +5812,20 @@ message NotificationReported {
     // Time elapsed between the notify() API call and the NLSes being told about the notification.
     // Will be 0 for NotificationReported protos that do not correspond to a notify() call.
     optional int64 post_duration_millis = 26;
+
+    // State of the full screen intent posted with this notification.
+    enum FsiState {
+        // This notification was not posted with a full screen intent.
+        NO_FSI = 0;
+        // This notification was posted with a full screen intent and the FSI permission is granted.
+        FSI_ALLOWED = 1;
+        // This notification was posted with a full screen intent but the FSI permission is denied.
+        FSI_DENIED = 2;
+    }
+    optional FsiState fsi_state = 27;
+
+    // True if the device was locked or showing unlocked AOD.
+    optional bool is_locked = 28;
 }
 
 /**
@@ -6749,6 +6776,9 @@ message RoleRequestResultReported {
         USER_DENIED_GRANTED_ANOTHER = 7;
         // role was denied and set to be always denied by the user
         USER_DENIED_WITH_ALWAYS = 8;
+        // role request was ignored because the user is blocked from changing
+        // roles via DISALLOW_CONFIG_DEFAULT_APPS user restriction
+        IGNORED_USER_RESTRICTION = 9;
     }
     // The result of the role request
     optional Result result = 9;
@@ -8724,6 +8754,19 @@ message PackageNotificationPreferences {
     optional int32 user_locked_fields = 4;
     // Indicates if the package importance was set by the user (rather than system default).
     optional bool user_set_importance = 5;
+    // State of the full screen intent permission for this package.
+    enum FsiState {
+        // This package did not declare the full screen intent permission in its manifest.
+        NOT_REQUESTED = 0;
+        // This package has the full screen intent permission.
+        GRANTED = 1;
+        // This package does not have the full screen intent permission.
+        DENIED = 2;
+    }
+    optional FsiState fsi_state = 6;
+    // True if the current full screen intent permission state for this package was set by the user.
+    // This is only set when the FSI permission is requested by the app.
+    optional bool is_fsi_permission_user_set = 7;
 }
 
 /**
@@ -21674,6 +21717,7 @@ message AdServicesApiCalled {
     //  * setAppInstallAdvertisers()
     //  * reportInteraction()
     //  * updateAdCounterHistogram()
+    //  * fetchAndJoinCustomAudience()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -21725,6 +21769,7 @@ message AdServicesApiCalled {
         SET_APP_INSTALL_ADVERTISERS = 22;
         REPORT_INTERACTION = 23;
         UPDATE_AD_COUNTER_HISTOGRAM = 24;
+        FETCH_AND_JOIN_CUSTOM_AUDIENCE = 25;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];

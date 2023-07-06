@@ -326,4 +326,3 @@ enum AdServiceSettingRegion {
   // Non-European Union user (based on isoCountryInfo).
   ROW = 2;
 }
-

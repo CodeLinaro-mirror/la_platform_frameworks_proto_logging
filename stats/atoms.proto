@@ -1060,6 +1060,8 @@ message Atom {
     extensions 712; // FederatedComputeApiCalled federated_compute_api_called
     extensions 713; // CellularRadioPowerStateChanged cellular_radio_power_state_changed
     extensions 714; // AdServicesEnrollmentFailed ad_services_enrollment_failed
+    extensions 715; // WearModeStateChanged wear_mode_state_changed
+    extensions 716; // LauncherImpressionEventV2 launcher_impression_event_v2
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -19069,6 +19071,10 @@ message MediametricsAAudioStreamReported {
     // Android U
     // The UID of the client.
     optional int32 uid = 22 [(is_uid) = true];
+
+    // Android U
+    // The sample rate used by the client.
+    optional int32 sample_rate_client = 23;
 }
 
 /**
@@ -23423,6 +23429,10 @@ message AdServicesSettingsUsageReported {
         GA_UX_LANDING_PAGE_OPT_OUT = 65;
         // user clicked opt out on the landing page.
         LANDING_PAGE_OPT_OUT = 66;
+        // (enrolled) user clicked on the privacy sandbox entry point.
+        PRIVACY_SANDBOX_ENTRY_POINT_CLICKED = 67;
+        // daily maintenance job was run.
+        DAILY_MAINTENANCE_JOB_FINISHED = 68;
     }
     // UI action performed by user.
     optional AdServiceSettingsName action = 2;
@@ -23515,6 +23525,8 @@ message AdServicesSettingsUsageReported {
         FIRST_CONSENT_NOTIFICATION_CHANNEL = 4;
         // reconsent notification.
         RECONSENT_NOTIFICATION_CHANNEL = 5;
+        // consent notification reset channel.
+        CONSENT_NOTIFICATION_RESET_CHANNEL = 6;
     }
 
     // Type of privacy sandbox enrollment channel.

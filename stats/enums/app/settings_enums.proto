@@ -1240,7 +1240,7 @@ enum Action {
     ACTION_CHANGE_APP_LANGUAGE_FROM_SUGGESTED = 1837;
 
     // Custom tag to log that users open physical keyboard settings from which entry
-    // VALUE: the fully qualified name
+    // VALUE: integer which is from EntryPointType
     // OS: U
     ACTION_OPEN_PK_SETTINGS_FROM = 1838;
 
@@ -1326,6 +1326,22 @@ enum Action {
     // ACTION: Settings > System > Touchpad > Learn touchpad gestures
     // OS: U
     ACTION_LEARN_TOUCHPAD_GESTURE_CLICK = 1855;
+
+    // ACTION: Settings > System > Languages > System Languages > Terms of address > Not specified
+    // OS: V
+    ACTION_TERMS_OF_ADDRESS_NOT_SPECIFIED = 1856;
+
+    // ACTION: Settings > System > Languages > System Languages > Terms of address > Feminine
+    // OS: V
+    ACTION_TERMS_OF_ADDRESS_FEMININE = 1857;
+
+    // ACTION: Settings > System > Languages > System Languages > Terms of address > Masculine
+    // OS: V
+    ACTION_TERMS_OF_ADDRESS_MASCULINE = 1858;
+
+    // ACTION: Settings > System > Languages > System Languages > Terms of address > Neutral
+    // OS: V
+    ACTION_TERMS_OF_ADDRESS_NEUTRAL = 1859;
 }
 
 /**
@@ -4127,6 +4143,21 @@ enum PageId {
     // CATEGORY: SETTINGS
     // OS: U
     VPN_APP_MANAGEMENT = 2033;
+
+    // OPEN: Settings > System > Languages > System Languages > Terms of address
+    // CATEGORY: SETTINGS
+    // OS: V
+    TERMS_OF_ADDRESS = 2034;
+
+    // OPEN: Settings > Notifications > Polite notifications
+    // CATEGORY: SETTINGS
+    // OS: U
+    SETTINGS_POLITE_NOTIFICATIONS = 2035;
+
+    // OPEN: Settings > Display > Screen saver > When to start
+    // CATEGORY: SETTINGS
+    // OS: U
+    SETTINGS_WHEN_TO_DREAM = 2036;
 }
 
 // Battery Saver schedule types.
@@ -4142,11 +4173,21 @@ enum SessionType {
     // The client app doesn't set session source.
     SESSION_UNKNOWN = 0;
     // The session start from opening the Settings app.
-    BROWSE = 1;
+    SESSION_BROWSE = 1;
     // The session start from Settings Search result.
-    SEARCH = 2;
+    SESSION_SEARCH = 2;
     // The session start from other app via Intent.
-    EXTERNAL = 3;
+    SESSION_EXTERNAL = 3;
     // The session start from the Slice invoking.
-    SLICE_TYPE = 4;
+    SESSION_SLICE_TYPE = 4;
+}
+
+// Physical keyboard settings entrypoint type of the from source.
+enum EntryPointType {
+    // access physical keyboard settings through keyboard configured notification entry point
+    KEYBOARD_CONFIGURED_NOTIFICATION = 0;
+    // access physical keyboard settings through keyboard settings entry point
+    KEYBOARD_SETTINGS = 1;
+    // access physical keyboard settings through connected devices settings entry point
+    CONNECTED_DEVICES_SETTINGS = 2;
 }

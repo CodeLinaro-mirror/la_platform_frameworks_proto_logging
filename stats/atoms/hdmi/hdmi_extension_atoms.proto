@@ -27,6 +27,8 @@ option java_multiple_files = true;
 
 extend Atom {
   optional HdmiEarcStatusReported hdmi_earc_status_reported = 701 [(module) = "framework"];
+  optional HdmiSoundbarModeStatusReported hdmi_soundbar_mode_status_reported
+      = 724 [(module) = "framework"];
 }
 /**
 * Push atom that logs the status of the eARC feature in 3 dimensions: whether the
@@ -49,4 +51,19 @@ message HdmiEarcStatusReported {
   optional android.stats.hdmi.ConnectionState new_connected_state = 4;
   // The event that triggered the log.
   optional android.stats.hdmi.LogReason log_reason = 5;
+}
+
+/**
+* Push atom that logs the status of the Dynamic Soundbar mode feature in 2 dimensions: whether the
+* hardware supports it and whether the setting is enabled.
+*
+* Logged whenever the device wakes up or the Dynamic Soundbar mode setting is toggled.
+**/
+message HdmiSoundbarModeStatusReported {
+  // whether the hardware supports Dynamic soundbar mode
+  optional bool is_supported = 1;
+  // whether the Dynamic soundbar mode setting is enabled
+  optional bool is_enabled = 2;
+  // the event that triggered the log.
+  optional android.stats.hdmi.DynamicSoundbarModeLogReason log_reason = 3;
 }

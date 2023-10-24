@@ -136,6 +136,19 @@ enum NotificationUpdateAction {
   NOTIFICATION_ACTION_REMOVE = 3;
 }
 
+// Describes which transport channel is this notification coming from.
+// Next ID: 3
+enum NotificationTransportChannel {
+  // Unknown notification transport channel
+  UNKNOWN = 0;
+
+  // Notification comes from wearable API
+  WEARABLE = 1;
+
+  // Notification comes from MCU (only exists on device supported offloading)
+  MCU = 2;
+}
+
 // Importance of the notification after this update.
 // Next ID: 8
 enum NotificationImportance {
@@ -337,7 +350,7 @@ enum DisconnectionErrorCode {
 
 // This enum depicts the tether mode of certain watches, they are corresponding
 // to vendor/google_clockwork/sdk/lib/src/com/google/wear/tether/TetherConfigurationClient.java
-// Next ID: 3
+// Next ID: 4
 enum TetherConfigurationStatus {
   // Depicts an unknown tether status
   TETHER_CONFIGURATION_UNKNOWN = 0;
@@ -347,4 +360,7 @@ enum TetherConfigurationStatus {
 
   // Depicts the watch is in tethered mode
   TETHER_CONFIGURATION_TETHERED = 2;
+
+  // Depicts the watch is in restricted connection mode
+  TETHER_CONFIGURATION_RESTRICTED = 3;
 }

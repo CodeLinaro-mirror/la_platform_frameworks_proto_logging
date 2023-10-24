@@ -90,4 +90,7 @@ message ExternalTvInputEvent {
     optional int32 hdmi_port = 5;
     // ID of this TIF (TV Input Framework) session.
     optional string tif_session_id = 6;
+    // OSD display name of the external device for HDMI-CEC input,
+    // or user-displayed label for other TV inputs.
+    optional string display_name = 7;
 }

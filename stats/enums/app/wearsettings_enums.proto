@@ -36,7 +36,7 @@ enum Action {
 }
 
 // IDs for settings UI elements.
-// Next ID: 491
+// Next ID: 492
 enum ItemId {
   // An unknown settings item. This may be set if no preference key is mapped to an enum value or as
   // a catch-all for values not yet added to this proto file.
@@ -187,6 +187,7 @@ enum ItemId {
   DEVELOPER_SMART_ILLUMINATE = 252;
   DEVELOPER_STAY_ON_WHILE_PLUGGED_IN = 255;
   DEVELOPER_TRANSITION_ANIMATION_SCALE = 303;
+  DEVELOPER_USE_DEVELOPER_OPTIONS = 489;
   DEVELOPER_WEAR_DEVELOPER_OPTIONS = 272;
   DEVELOPER_WIFI_LOGGING = 277;
   DEVELOPER_WINDOW_ANIMATION_SCALE = 304;
@@ -389,4 +390,5 @@ enum ItemId {
   DIAGNOSTICS = 485;
   PARENTAL_CONTROLS = 486;
   VIBRATION_SWITCH = 487;
+  WEAR_POWER_ANOMALY_SERVICE = 491;
 }

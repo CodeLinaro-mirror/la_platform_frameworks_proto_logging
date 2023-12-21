@@ -36,6 +36,7 @@ cc_library_host_shared {
         "-DNAMESPACE_FOR_HASH_FUNCTIONS=farmhash",
     ],
     header_libs: [
+        "libexpresscatalog-utils-headers",
         "libtextclassifier_hash_headers",
     ],
     static_libs: [

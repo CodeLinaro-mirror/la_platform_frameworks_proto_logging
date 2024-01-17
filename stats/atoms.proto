@@ -160,7 +160,7 @@ message Atom {
                 14 [(module) = "framework"];
         MemoryFactorStateChanged memory_factor_state_changed = 15 [(module) = "framework"];
         ExcessiveCpuUsageReported excessive_cpu_usage_reported = 16 [(module) = "framework"];
-        CachedKillReported cached_kill_reported = 17 [(module) = "framework"];
+        CachedKillReported cached_kill_reported = 17 [(module) = "framework", deprecated = true];
         ProcessMemoryStatReported process_memory_stat_reported =
                 18 [(module) = "framework", deprecated = true];
         sysui.LauncherUIChanged launcher_event = 19 [(module) = "sysui"];
@@ -928,6 +928,7 @@ message Atom {
         corenetworking.connectivity.NetworkValidationFailureStatsDailyReported
             network_validation_failure_stats_daily_reported = 601 [(module) = "connectivity"];
         wearservices.WsComplicationTapped ws_complication_tapped = 602 [(module) = "wearservices"];
+        wearservices.WsNotificationBlocking ws_notification_blocking = 780 [(module) = "wearservices"];
     }
 
     // Pushed atom extensions.
@@ -1003,7 +1004,7 @@ message Atom {
     extensions 656; // BluetoothLeSessionConnected bluetooth_le_session_connected
     extensions 657; // DNDStateChanged dnd_state_changed
     extensions 658; // ExpressUidHistogramSampleReported express_uid_histogram_sample_reported
-    extensions 659; // AuotifllFieldClassificationEventReported autofill_field_classification_event_reported
+    extensions 659; // AutofillFieldClassificationEventReported autofill_field_classification_event_reported
     extensions 660; // TestExtensionAtomReported test_extension_atom_reported
     extensions 661; // WifiSelfRecoveryTriggered wifi_self_recovery_triggered
     extensions 662; // AdServicesErrorReported ad_services_error_reported
@@ -1105,12 +1106,32 @@ message Atom {
     extensions 758; // WearMediaOutputSwitcherSassDeviceUnavailable wear_media_output_switcher_sass_device_unavailable
     extensions 759; // WearMediaOutputSwitcherFastPairApiTimeout wear_media_output_switcher_fastpair_api_timeout
     extensions 760; // IkeLivenessCheckSessionValidated ike_liveness_check_session_validated
+    extensions 761; // HotwordEventEgressSize hotword_egress_size_atom_reported
+    extensions 762; // CronetEngineBuilderInitialized cronet_engine_builder_initialized
+    extensions 763; // CronetHttpFlagsInitialized cronet_http_flags_initialized
+    extensions 764; // CronetInitialized cronet_initialized
+    extensions 765; // AdServicesEncryptionKeyFetched ad_services_encryption_key_fetched
+    extensions 766; // AdServicesEncryptionKeyDbTransactionEnded ad_services_encryption_key_db_transaction_ended
+    extensions 767; // DestinationRegisteredBeacons destination_registered_beacons
+    extensions 768; // ReportInteractionApiCalled report_interaction_api_called
+    extensions 769; // InteractionReportingTableCleared interaction_reporting_table_cleared
+    extensions 770; // CarRecentsEventReported car_recents_event_reported
+    extensions 771; // FederatedComputeTrainingEventReported federated_compute_training_event_reported
+    extensions 772; // ThermalStatusCalled thermal_status_called
+    extensions 773; // ThermalHeadroomCalled thermal_headroom_called
+    extensions 774; // ThermalHeadroomThresholdsCalled thermal_headroom_thresholds_called
+    extensions 775; // BootIntegrityInfoReported boot_integrity_info_reported
+    extensions 776; // ScreenOffReported screen_off_reported
+    extensions 777; // ApfSessionInfoReported apf_session_info_reported
+    extensions 778; // IpClientRaInfoReported ip_client_ra_info_reported
+    extensions 779; // NetworkRequestStateChanged network_request_state_changed
+    extensions 781; // BluetoothContentProfileErrorReported bluetooth_content_profile_error_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10200
+    // Next: 10205
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1346,6 +1367,11 @@ message Atom {
     extensions 10197; // WsStandaloneModeSnapshot ws_standalone_mode_snapshot
     extensions 10198; // WifiConfiguredNetworkInfo wifi_configured_network_info;
     extensions 10199; // CpuPolicy cpu_policy
+    extensions 10200; // ProxyBytesTransferByFgBg proxy_bytes_transfer_by_fg_bg
+    extensions 10201; // ThermalHeadroomThresholds thermal_headroom_thresholds
+    extensions 10202; // Reserved for b/308823939.
+    extensions 10203; // Reserved for b/308823939.
+    extensions 10204; // Reserved for b/309512867.
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -1698,7 +1724,10 @@ message WifiHealthStatReported {
    // AOSP scorer.
    optional int32 scorer_uid = 8;
    // Whether or not Wi-Fi is predicted as usable by the scorer
+   // Note: 'is_wifi_predicted_as_usable' is deprectaed by 'wifi_predicted_usability_state'.
    optional bool is_wifi_predicted_as_usable = 9;
+   // Wi-Fi usability state as predicted by the scorer
+   optional android.net.wifi.WifiPredictedUsabilityState wifi_predicted_usability_state = 10;
 }
 
 /**
@@ -1806,6 +1835,7 @@ message WifiConnectionResultReported {
     optional android.net.wifi.RoamingType passpoint_roaming_type = 16;
     // carrier ID of the network
     optional int32 carrier_id = 17;
+    optional android.net.wifi.TofuConfiguration tofu_configuration = 18;
 }
 
 /**
@@ -2308,7 +2338,7 @@ message DeferredJobStatsReported {
  *   frameworks/base/services/core/java/com/android/server/job/JobSchedulerService.java
  *   frameworks/base/services/core/java/com/android/server/job/JobServiceContext.java
  *
- * Next tag: 41
+ * Next tag: 47
  */
 message ScheduledJobStateChanged {
     repeated AttributionNode attribution_node = 1;
@@ -2444,6 +2474,36 @@ message ScheduledJobStateChanged {
 
     // Hash of the namespace set via JobScheduler.forNamespace(String).
     optional string namespace_hash = 40;
+
+    // System estimated/measured bytes that the job
+    // downloaded over its runtime. Only valid for FINISHED
+    // state. We measure here for the SOURCE UID
+    optional int64 system_measured_source_download_bytes = 41;
+
+    // System estimated/measured uploaded bytes that the job
+    // uploaded over its runtime. Only valid for FINISHED
+    // state. We measure here for the SOURCE UID
+    optional int64 system_measured_source_upload_bytes = 42;
+
+    // System estimated/measured bytes that the job
+    // downloaded over its runtime. Only valid for FINISHED
+    // state. We measure here for the CALLING UID
+    optional int64 system_measured_calling_download_bytes = 43;
+
+    // System estimated/measured uploaded bytes that the job
+    // uploaded over its runtime. Only valid for FINISHED
+    // state. We measure here for the CALLING UID
+    optional int64 system_measured_calling_upload_bytes = 44;
+
+    // Interval for the job to recur when it is set as periodic.
+    // Valid only if is_periodic is true
+    optional int64 periodic_job_interval_ms = 45;
+
+    // Flex interval for the periodic job. This value is set via the second
+    // parameter of JobInfo.Builder.setPeriodic(long, long). The job can
+    // execute at any time in a window flex length at the end of the period.
+    // Valid only if is_periodic is true
+    optional int64 periodic_job_flex_interval_ms = 46;
 }
 
 /**
@@ -5782,6 +5842,7 @@ message LmkKillOccurred {
         DIRECT_RECL_AND_THRASHING = 6;
         LOW_MEM_AND_SWAP_UTIL = 7;
         LOW_FILECACHE_AFTER_THRASHING = 8;
+        LOW_MEM = 9;
     }
 
     // The uid if available. -1 means not available.
@@ -7532,12 +7593,14 @@ message BlobOpened{
  * Logged from:
  *  frameworks/base/core/java/com/android/internal/jank/FrameTracker.java
  *
- * Next Tag: 9
+ * Next Tag: 10
  */
 message UIInteractionFrameInfoReported {
     optional android.jank.InteractionType interaction_type = 1;
 
     optional android.jank.DisplayResolution display_resolution = 8;
+
+    optional android.jank.DisplayRefreshRate display_refresh_rate = 9;
 
     // Number of frames rendered during the interaction.
     optional int64 total_frames = 2;
@@ -9363,8 +9426,24 @@ message BatteryUsageStatsAtomsProto {
     message UidBatteryConsumer {
         optional int32 uid = 1 [(is_uid) = true];
         optional BatteryConsumerData battery_consumer_data = 2;
-        optional int64 time_in_foreground_millis = 3;
-        optional int64 time_in_background_millis = 4;
+        // DEPRECATED Use time_in_state instead.
+        optional int64 time_in_foreground_millis = 3 [deprecated = true];
+        // DEPRECATED Use time_in_state instead.
+        optional int64 time_in_background_millis = 4 [deprecated = true];
+
+        message TimeInState {
+            enum ProcessState {
+                UNSPECIFIED = 0;
+                FOREGROUND = 1;
+                BACKGROUND = 2;
+                FOREGROUND_SERVICE = 3;
+            }
+
+            optional ProcessState process_state = 1;
+            optional int64 time_in_state_millis = 2;
+        }
+
+        repeated TimeInState time_in_state = 5;
     }
     repeated UidBatteryConsumer uid_battery_consumers = 5;
 
@@ -9842,6 +9921,9 @@ message NetworkDnsEventReported {
 
     // The sample rate of DNS stats (to statsd) is 1/sampling_rate_denom.
     optional int32 sampling_rate_denom = 9;
+
+    // UID sends the DNS query.
+    optional int32 uid = 10 [(is_uid) = true];
 }
 
 /**
@@ -10351,6 +10433,10 @@ message NfcErrorOccurred {
         CMD_TIMEOUT = 1;
         ERROR_NOTIFICATION = 2;
         AID_OVERFLOW = 3;
+        // HCE stands for Host Card Emulation
+        HCE_LATE_BINDING = 4;
+        NFC_ACCESS_CHECK_ERROR = 5;
+        SE_INCORRECT_FORMAT = 6;
     }
     optional Type type = 1;
     // If it's nci cmd timeout, log the timeout command.
@@ -10401,11 +10487,19 @@ message NfcBeamOccurred {
 message NfcCardemulationOccurred {
     enum Category {
         UNKNOWN = 0;
+        // HCE stands for Host Card Emulation
         HCE_PAYMENT = 1;
         HCE_OTHER = 2;
         OFFHOST = 3;
         OFFHOST_PAYMENT = 4;
         OFFHOST_OTHER = 5;
+        FAILED_NO_ROUTING = 6;
+        FAILED_HCE_PAYMENT_WRONG_SETTING = 7;
+        FAILED_HCE_OTHER_WRONG_SETTING = 8;
+        FAILED_HCE_PAYMENT_DISCONNECTED_BEFORE_BOUND = 9;
+        FAILED_HCE_OTHER_DISCONNECTED_BEFORE_BOUND = 10;
+        FAILED_HCE_PAYMENT_DISCONNECTED_BEFORE_RESPONSE = 11;
+        FAILED_HCE_OTHER_DISCONNECTED_BEFORE_RESPONSE = 12;
     }
     // Transaction belongs to HCE payment or HCE other category, or offhost.
     optional Category category = 1;
@@ -10427,9 +10521,18 @@ message NfcTagOccurred {
         BT_PAIRING = 2;
         PROVISION = 3;
         WIFI_CONNECT = 4;
+        // Successful App Launch
         APP_LAUNCH = 5;
+        // No suitable action found
         OTHERS = 6;
+        // Dispatch event when service is in foreground
         FOREGROUND_DISPATCH = 7;
+        // App Launch mute from android.nfc.action.NDEF_DISCOVERED
+        APP_LAUNCH_NDEF_MUTE = 8;
+        // App Launch mute from android.nfc.action.TECH_DISCOVERED
+        APP_LAUNCH_TECH_MUTE = 9;
+        // App Launch mute from android.nfc.action.TAG_DISCOVERED
+        APP_LAUNCH_TAG_MUTE = 10;
     }
     optional Type type = 1;
 
@@ -14159,6 +14262,8 @@ message CameraActionEvent {
     // End: Extension Metrics
 
     optional bool used_ultrawide = 26;
+
+    optional bool used_zoom_override = 27;
 }
 
 /**
@@ -15210,6 +15315,18 @@ message VoiceCallSession {
 
     // Handover state of the device
     optional bool handover_in_progress = 37;
+
+    // When the RAT is IWLAN, if it used cross-SIM calling when call started.
+    optional bool is_iwlan_cross_sim_at_start = 38;
+
+    // When the RAT is IWLAN, if it used cross-SIM calling when call ended.
+    optional bool is_iwlan_cross_sim_at_end = 39;
+
+    // When the RAT is IWLAN, if it used cross-SIM calling when call connected.
+    optional bool is_iwlan_cross_sim_at_connected = 40;
+
+    // Whether Vonr is enabled
+    optional bool vonr_enabled = 41;
 }
 
 /**
@@ -15296,6 +15413,10 @@ message CellularServiceState {
 
     // Whether mobile data is enable.
     optional bool isDataEnabled = 14;
+
+    // When the voice RAT is NETWORK_TYPE_IWLAN, determines whether it is over
+    // cross-SIM calling (WiFi calling over other SIM's cellular data).
+    optional bool is_iwlan_cross_sim = 15;
 }
 
 /**
@@ -15746,6 +15867,10 @@ message DataCallSession {
 
     // Whether the call is for internet on nonDDS due to auto data switch feature
     optional bool is_non_dds = 22;
+
+    // When the 'rat_at_end' field is IWLAN, determines if the data call setup was
+    // over cross-SIM calling (Wifi calling over cellular data).
+    optional bool is_iwlan_cross_sim = 23;
 }
 
 /**
@@ -15856,6 +15981,10 @@ message ImsRegistrationTermination {
 
     // Total number of instances of registration termination that matches the above conditions.
     optional int32 count = 8;
+
+    // When the 'rat_at_end' field is IWLAN, indicates whether the ImsRegistrationTech is
+    // REGISTRATION_TECH_CROSS_SIM.
+    optional bool is_iwlan_cross_sim = 9;
 }
 
 /**
@@ -15900,6 +16029,10 @@ message ImsRegistrationStats {
     optional int32 registering_seconds = 13;
     // Total time IMS was unregistered (unconnected time), rounded to 5 minutes
     optional int32 unregistered_seconds = 14;
+
+    // When the 'rat' field is IWLAN, indicates whether the ImsRegistrationTech is
+    // REGISTRATION_TECH_CROSS_SIM.
+    optional bool is_iwlan_cross_sim = 15;
 }
 
 /*
@@ -16348,6 +16481,7 @@ message UserLifecycleJourneyReported {
         PROFILE_MANAGED = 6;
         SYSTEM_HEADLESS = 7;
         PROFILE_CLONE = 8;
+        PROFILE_PRIVATE = 9;
     }
     optional UserType user_type = 5;
     // What are the flags attached to the target user
@@ -16816,6 +16950,12 @@ message BytesTransferByTagAndMetered {
     optional int64 tx_bytes = 6;
 
     optional int64 tx_packets = 7;
+
+    // Radio Access Technology (RAT) type of this record, should be one of
+    // TelephonyManager#NETWORK_TYPE_* constants, or
+    // NetworkTemplate#NETWORK_TYPE_ALL to indicate the record is for all rat
+    // types combined.
+    optional int32 rat_type = 8;
 }
 
 /**
@@ -21165,6 +21305,10 @@ message PerSimStatus {
 
     // Indicates whether VoNR is enabled
     optional bool vonr_enabled = 18;
+
+    // Indicates whether cross-SIM calling (WiFi calling over cellular data) is
+    // enabled.
+    optional bool cross_sim_calling_enabled = 19;
 }
 
 /*
@@ -21772,7 +21916,7 @@ message AdServicesEpochComputationClassifierReported {
  */
 message AdServicesApiCalled {
     // The name of the api that was called.
-    // Can be classified as one of the three:
+    // Can be classified as one of the following:
     //
     // Targeting
     //  * GetTopics()
@@ -21807,6 +21951,10 @@ message AdServicesApiCalled {
     //
     // AppsetId
     //   * GetAppsetId()
+    //
+    // AdExtDataService
+    //   * onGetAdServicesExtData()
+    //   * onPutAdServicesExtData()
 
 
     enum AdServicesApiClassType {
@@ -21816,6 +21964,7 @@ message AdServicesApiCalled {
         MEASUREMENT = 3;
         ADID = 4;
         APPSETID = 5;
+        ADEXT_DATA_SERVICE = 6;
     }
 
     enum AdServicesApiName {
@@ -21846,6 +21995,8 @@ message AdServicesApiCalled {
         UPDATE_AD_COUNTER_HISTOGRAM = 24;
         FETCH_AND_JOIN_CUSTOM_AUDIENCE = 25;
         REGISTER_SOURCES = 26;
+        GET_AD_SERVICES_EXT_DATA = 27;
+        PUT_AD_SERVICES_EXT_DATA = 28;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];
@@ -21896,6 +22047,7 @@ message AdServicesMeasurementReportsUploaded {
         VERBOSE_DEBUG_TRIGGER_UNKNOWN_ERROR = 26;
         VERBOSE_DEBUG_TRIGGER_AGGREGATE_STORAGE_LIMIT = 27;
         VERBOSE_DEBUG_TRIGGER_AGGREGATE_EXCESSIVE_REPORTS = 28;
+        VERBOSE_DEBUG_UNKNOWN = 29;
     }
 
     optional ReportType type = 1;
@@ -22626,6 +22778,12 @@ message RemoteKeyProvisioningTiming {
     // values on a given device is determined by how many remotely provisioned
     // component HALs are on a given device. Typically, this is 2-3 HALs.
     optional string remotely_provisioned_component = 6;
+
+    // Cause of the attempt which resulted in these timings.
+    optional RemoteKeyProvisioningAttempt.Cause cause = 7;
+
+    // Indicates success or failure of the provisioning attempt.
+    optional com.android.remoteprovisioner.RemoteKeyProvisioningStatus status = 8;
 }
 
 // Deprecated in U.
@@ -23551,6 +23709,8 @@ message AdServicesSettingsUsageReported {
         RECONSENT_NOTIFICATION_CHANNEL = 5;
         // consent notification reset channel.
         CONSENT_NOTIFICATION_RESET_CHANNEL = 6;
+        // 2nd GA notification post R OTA.
+        RVC_POST_OTA_NOTIFICATION_CHANNEL = 7;
     }
 
     // Type of privacy sandbox enrollment channel.
@@ -23765,6 +23925,8 @@ message IwlanSetupDataCallResultReported {
   optional string iwlan_error_wrapped_classname = 17;
   // Iwlan error wrapped exception 1st line of stack trace
   optional string iwlan_error_wrapped_stack_first_frame = 18;
+  // Error count of the same error cause
+  optional int32 error_count_of_same_cause = 19;
 }
 
 /**
@@ -24477,6 +24639,10 @@ message WsActiveWatchFaceComplicationSetSnapshot {
 
   // Active watch face package uid.
   optional int32 watch_face_package_uid = 3 [(is_uid) = true];
+
+  /* Active watch face class name. This will be
+  null for Declarative WF packages, as these packages have only one WF. */
+  optional string watch_face_class_name = 5;
 }
 
 message UnsafeIntentEventReported {

@@ -59,6 +59,7 @@ import "frameworks/proto_logging/stats/enums/bluetooth/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/hci/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/hfp/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/leaudio/enums.proto";
+import "frameworks/proto_logging/stats/enums/bluetooth/rfcomm/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/contexthub/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
@@ -201,7 +202,8 @@ message Atom {
         PacketWakeupOccurred packet_wakeup_occurred = 44 [(module) = "framework"];
         WallClockTimeShifted wall_clock_time_shifted = 45 [(module) = "framework"];
         AnomalyDetected anomaly_detected = 46 [(module) = "statsd"];
-        AppBreadcrumbReported app_breadcrumb_reported = 47 [(module) = "statsd"];
+        AppBreadcrumbReported app_breadcrumb_reported = 47
+            [(module) = "statsd", (module) = "statsdtest"];
         AppStartOccurred app_start_occurred = 48 [(module) = "framework", (module) = "statsdtest"];
         AppStartCanceled app_start_canceled = 49 [(module) = "framework"];
         AppStartFullyDrawn app_start_fully_drawn = 50 [(module) = "framework"];
@@ -1126,6 +1128,20 @@ message Atom {
     extensions 778; // IpClientRaInfoReported ip_client_ra_info_reported
     extensions 779; // NetworkRequestStateChanged network_request_state_changed
     extensions 781; // BluetoothContentProfileErrorReported bluetooth_content_profile_error_reported
+    extensions 782; // BluetoothRfcommConnectionAttempted bluetooth_rfcomm_connection_attempted
+    extensions 783; // NetworkStatsRecorderFileOperated network_stats_recorder_file_operated
+    extensions 784; // MediaProviderDatabaseRollbackReported media_provider_database_rollback_reported
+    extensions 785; // BackupSetupStatusReported backup_setup_status_reported
+    extensions 786; // SysproxyConnectionUpdated sysproxy_connection_updated
+    extensions 787; // WsOnBodyStateChanged ws_on_body_state_changed
+    extensions 788; // AppManifestConfigHelperCalled app_manifest_config_helper_called
+    extensions 789; // CheckInRetryReported device_lock_check_in_retry_reported
+    extensions 790; // ProvisionFailureReported device_lock_provision_failure_reported
+    extensions 791; // LockUnlockDeviceFailureReported device_lock_unlock_device_failure_reported
+    extensions 792; // DisplayModeDirectorVoteChanged display_mode_director_vote_changed
+    extensions 793; // AdFilteringProcessJoinCAReported ad_filtering_process_join_ca_reported
+    extensions 794; // AdFilteringProcessAdSelectionReported ad_filtering_process_ad_selection_reported
+    extensions 795; // AdCounterHistogramUpdaterReported ad_counter_histogram_updater_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2338,7 +2354,7 @@ message DeferredJobStatsReported {
  *   frameworks/base/services/core/java/com/android/server/job/JobSchedulerService.java
  *   frameworks/base/services/core/java/com/android/server/job/JobServiceContext.java
  *
- * Next tag: 47
+ * Next tag: 52
  */
 message ScheduledJobStateChanged {
     repeated AttributionNode attribution_node = 1;
@@ -2401,6 +2417,7 @@ message ScheduledJobStateChanged {
     optional bool has_content_trigger_constraint = 14;
     optional bool is_prefetch = 18;
     optional bool is_periodic = 34;
+    optional bool has_flex_constraint = 47;
 
     // True if the app has requested this run as an expedited job.
     optional bool is_requested_expedited_job = 15;
@@ -2446,6 +2463,8 @@ message ScheduledJobStateChanged {
     optional bool is_connectivity_constraint_satisfied = 29;
 
     optional bool is_content_trigger_constraint_satisfied = 30;
+
+    optional bool is_flex_constraint_satisfied = 48;
 
     // The amount of time that elapsed between the job being scheduled (state = SCHEDULED)
     // and it being started (state = STARTED). Persisted jobs loaded at boot are considered
@@ -2504,6 +2523,17 @@ message ScheduledJobStateChanged {
     // execute at any time in a window flex length at the end of the period.
     // Valid only if is_periodic is true
     optional int64 periodic_job_flex_interval_ms = 46;
+
+    // Whether transport preference logic can be applied to this job with flex policy
+    optional bool can_apply_transport_affinities = 49;
+
+    // The number of flexible job constraints being applied to the job.
+    // num_required_flex_constraints = num_applied_flex_constraints - num_dropped_flex_constraints.
+    optional int32 num_applied_flex_constraints = 50;
+
+    // The number of required flexible job constraints that have been dropped for this job.
+    // num_required_flex_constraints = num_applied_flex_constraints - num_dropped_flex_constraints.
+    optional int32 num_dropped_flex_constraints = 51;
 }
 
 /**
@@ -5599,6 +5629,8 @@ message ForegroundServiceStateChanged {
         FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING = 0x0200; // 1 << 9
         FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED = 0x0400; // 1 << 10
         FOREGROUND_SERVICE_TYPE_SHORT_SERVICE = 0x0800; // 1 << 11
+        // 1 << 12 is being skipping since it was temporarily reserved for FILE_MANAGEMENT
+        FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING = 0x2000; // 1 << 13
         FOREGROUND_SERVICE_TYPE_SPECIAL_USE = 0x40000000; // 1 << 30
     }
 
@@ -13329,7 +13361,7 @@ message AppSearchInitializeStatsReported {
 /**
  * Logs detailed stats for querying in AppSearch
  *
- * Next tag: 33
+ * Next tag: 34
  */
 message AppSearchQueryStatsReported {
     // The sampling interval for this specific type of stats
@@ -13444,6 +13476,9 @@ message AppSearchQueryStatsReported {
 
     // Time taken to join child documents to parent documents.
     optional int32 native_join_latency_millis = 32;
+
+    //  The Hash of the tag to indicate the query source of this search
+    optional int32 query_source_log_tag = 33;
 }
 
 /**
@@ -16033,6 +16068,9 @@ message ImsRegistrationStats {
     // When the 'rat' field is IWLAN, indicates whether the ImsRegistrationTech is
     // REGISTRATION_TECH_CROSS_SIM.
     optional bool is_iwlan_cross_sim = 15;
+
+    // How many times IMS is registered
+    optional int32 registered_times = 16;
 }
 
 /*
@@ -16680,16 +16718,27 @@ message DisplayWakeReported {
 
 /**
  * Logs app usage events.
+ *
+ * Logged from:
+ *  frameworks/base/services/usage/java/com/android/server/usage/UsageStatsService.java
  */
 message AppUsageEventOccurred {
     optional int32 uid = 1 [(is_uid) = true];
     optional string package_name = 2;
     optional string class_name = 3;
 
+    // Usage event types please refer to below file:
+    // frameworks/base/core/java/android/app/usage/UsageEvents.java
     enum EventType {
         NONE = 0;
-        MOVE_TO_FOREGROUND = 1;
-        MOVE_TO_BACKGROUND = 2;
+        MOVE_TO_FOREGROUND       = 1;
+        MOVE_TO_BACKGROUND       = 2;
+        USER_INTERACTION         = 7;
+        SHORTCUT_INVOCATION      = 8;
+        CHOOSER_ACTION           = 9;
+        STANDBY_BUCKET_CHANGED   = 11;
+        FOREGROUND_SERVICE_START = 19;
+        FOREGROUND_SERVICE_STOP  = 20;
     }
     optional EventType event_type = 4;
 }
@@ -22004,7 +22053,7 @@ message AdServicesApiCalled {
     // The actual name of the api within the 3 classes described above.
     optional AdServicesApiName  api_name = 2;
 
-    optional string app_package_name = 3; // [(datapol.semantic_type) = ST_SOFTWARE_ID, (contains_pii) = false]
+    optional string app_package_name = 3;
     optional string sdk_package_name = 4;
 
     optional int32 latency_millis = 5;
@@ -22063,7 +22112,7 @@ message AdServicesMeasurementReportsUploaded {
     optional android.adservices.service.measurement.ReportUploadMethod upload_method = 4;
     // delay (in milliseconds) between scheduled delivery time and actual delivery time.
     optional int64 reporting_delay_millis = 5;
-    optional string app_package_name = 6; // [(datapol.semantic_type) = ST_SOFTWARE_ID, (contains_pii) = false]
+    optional string app_package_name = 6;
     optional int32 retry_count = 7;
     optional int32 http_response_code = 8;
     optional bool is_marked_for_deletion = 9;
@@ -22088,7 +22137,7 @@ message AdServicesMeasurementRegistrations {
     optional android.adservices.service.measurement.RegistrationFailureType failure_type = 7;
     // delay (in milliseconds) between registration queue request and the time it gets processed
     optional int64 registration_delay_millis = 8;
-    optional string app_package_name = 9; // [(datapol.semantic_type) = ST_SOFTWARE_ID, (contains_pii) = false]
+    optional string app_package_name = 9;
     optional int32 retry_count = 10;
     optional int32 http_response_code = 11;
     optional bool is_redirect = 12;
@@ -22546,6 +22595,9 @@ message AutofillPresentationEventReported {
 
   // App package Uid
   optional int32 app_package_uid = 30 [(is_uid) = true];
+
+  // True if the request is directed to the credential autofill service.
+  optional bool is_credential_request = 31;
 }
 
 // Tells how Autofill dataset was/will-be displayed.
@@ -23383,7 +23435,7 @@ message DisplayBrightnessChanged {
 
     // Physical display id, with format $ADAPTER_PREFIX:$ID, in this case
     // "local:$PHYSICAL_ID".
-    optional string physical_display_id = 4;
+    optional string physical_display_id = 4 [(state_field_option).primary_field = true];
 
     // Whether the short term model was active at the time of the event.
     optional bool short_term_model_active = 5;
@@ -23415,7 +23467,8 @@ message DisplayBrightnessChanged {
     optional android.display.DisplayBrightnessChangeReasonEnum entire_reason = 12;
 
     // New brightness bucket index, from frameworks/proto_logging/stats/enums/display/enums.proto.
-    optional android.display.DisplayBrightnessRangeEnum bucket_index = 13;
+    optional android.display.DisplayBrightnessRangeEnum bucket_index = 13
+            [(state_field_option).exclusive_state = true, (state_field_option).nested = false];
 
     // Brightness is at maximum allowable value regarding the current context.
     optional bool brightness_at_max = 14;
@@ -24547,6 +24600,11 @@ message WsTileListChanged {
     // Where a tile has been changed from. When changed on the companion equals
     // to the phone source, otherwise watch source if it's changed from the watch.
     optional android.app.wearservices.RequestSource request_source = 4;
+
+    // The package name of the app where the tile change has originated from.
+    // Null for cases where the tile change originated from paired phone
+    // where request_source would be RequestSource.PHONE.
+    optional string origin_package_name = 5;
 }
 
 /**

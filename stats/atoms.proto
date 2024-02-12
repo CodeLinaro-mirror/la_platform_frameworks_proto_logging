@@ -292,7 +292,7 @@ message Atom {
         DocsUISearchModeReported docs_ui_search_mode_reported = 119 [(module) = "docsui"];
         DocsUISearchTypeReported docs_ui_search_type_reported = 120 [(module) = "docsui"];
         DataStallEvent data_stall_event = 121 [(module) = "network_stack"];
-        RescuePartyResetReported rescue_party_reset_reported = 122 [(module) = "framework"];
+        RescuePartyResetReported rescue_party_reset_reported = 122 [(module) = "crashrecovery", (module) = "framework"];
         SignedConfigReported signed_config_reported = 123 [(module) = "framework"];
         GnssNiEventReported gnss_ni_event_reported = 124 [(module) = "framework"];
         BluetoothLinkLayerConnectionEvent bluetooth_link_layer_connection_event =
@@ -323,7 +323,7 @@ message Atom {
         SpeechDspStatReported speech_dsp_stat_reported = 145;
         UsbContaminantReported usb_contaminant_reported = 146 [(module) = "framework"];
         WatchdogRollbackOccurred watchdog_rollback_occurred =
-                147 [(module) = "framework", (module) = "statsd"];
+                147 [(module) = "framework", (module) = "crashrecovery", (module) = "statsd"];
         BiometricSystemHealthIssueDetected biometric_system_health_issue_detected =
                 148 [(module) = "framework"];
         BubbleUIChanged bubble_ui_changed = 149 [(module) = "framework"];
@@ -1152,7 +1152,7 @@ message Atom {
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10205
+    // Next: 10206
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1393,6 +1393,7 @@ message Atom {
     extensions 10202; // Reserved for b/308823939.
     extensions 10203; // Reserved for b/308823939.
     extensions 10204; // MobileBytesTransferByProcState mobile_bytes_transfer_by_proc_state
+    extensions 10205; // ArtDeviceStatus art_device_status
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -1974,6 +1975,8 @@ message WifiDisconnectReported {
         DISCONNECT_NEW_CONNECTION_USER = 10023;
         // New connection triggered by non-user
         DISCONNECT_NEW_CONNECTION_OTHERS = 10024;
+        // Wi-Fi 7 is enabled or disabled for this network
+        DISCONNECT_NETWORK_WIFI7_TOGGLED = 10025;
     }
 
     // How long the session lasted from successful connection to disconnect.
@@ -2246,7 +2249,7 @@ message ProcessLifeCycleStateChanged {
  * Logs when the ble scan state changes.
  *
  * Logged from:
- *   packages/apps/Bluetooth/src/com/android/bluetooth/gatt/AppScanStats.java
+ *   packages/apps/Bluetooth/src/com/android/bluetooth/le_scan/AppScanStats.java
  */
 message BleScanStateChanged {
     repeated AttributionNode attribution_node = 1
@@ -2277,7 +2280,7 @@ message BleScanStateChanged {
  * Logs reporting of a ble scan finding results.
  *
  * Logged from:
- *   packages/apps/Bluetooth/src/com/android/bluetooth/gatt/AppScanStats.java
+ *   packages/apps/Bluetooth/src/com/android/bluetooth/le_scan/AppScanStats.java
  */
 // TODO: Consider also tracking per-scanner-id.
 message BleScanResultReceived {
@@ -4733,6 +4736,7 @@ message StyleUIChanged {
     optional bool toggle_on = 29;
     optional string shortcut = 30;
     optional string shortcut_slot_id = 31;
+    optional int32 lock_effect_id_hash = 32;
 }
 
 /**
@@ -22005,6 +22009,8 @@ message AdServicesApiCalled {
     //  * reportInteraction()
     //  * updateAdCounterHistogram()
     //  * fetchAndJoinCustomAudience()
+    //  * getAdSelectionData()
+    //  * persistAdSelectionResult()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -22024,6 +22030,9 @@ message AdServicesApiCalled {
     // AdExtDataService
     //   * onGetAdServicesExtData()
     //   * onPutAdServicesExtData()
+    //
+    // PAS
+    //   * updateSignals()
 
 
     enum AdServicesApiClassType {
@@ -22034,6 +22043,7 @@ message AdServicesApiCalled {
         ADID = 4;
         APPSETID = 5;
         ADEXT_DATA_SERVICE = 6;
+        COMMON = 7;
     }
 
     enum AdServicesApiName {
@@ -22066,6 +22076,10 @@ message AdServicesApiCalled {
         REGISTER_SOURCES = 26;
         GET_AD_SERVICES_EXT_DATA = 27;
         PUT_AD_SERVICES_EXT_DATA = 28;
+        GET_ADSERVICES_COMMON_STATES = 29;
+        GET_AD_SELECTION_DATA = 30;
+        PERSIST_AD_SELECTION_RESULT = 31;
+        UPDATE_SIGNALS = 32;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];

@@ -1544,6 +1544,38 @@ enum Action {
     // VALUE: false is off, true is on
     // OS: U-QPR3
     ACTION_KEYBOARD_VIBRATION_CHANGED = 1900;
+
+    // ACTION: Settings > Accessibility > Easy read > Enable easy read
+    // VALUE: false is off, true is on
+    // OS: U-QPR3
+    ACTION_EASY_MODE_CHANGED = 1901;
+
+    // OPEN: Settings > Security&Privacy > Private Space >
+    // Set up > Screen lock setup > Google account setup error > Skip for now
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_PRIVATE_SPACE_SETUP_SKIP_ACCOUNT_LOGIN = 1902;
+
+    // Action: Settings > Battery settings > Battery tip > Wireless charging
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_WIRELESS_CHARGING_TIP = 1903;
+
+    // ACTION: Settings > Display > Screen timeout > Adaptive timeout
+    //  SUBTYPE: 0 is off, 1 is on
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_ADAPTIVE_TIMEOUT_CHANGED = 1904;
+
+    // ACTION: Settings > System > Languages > System Languages > Terms of address >
+    // > Change the system grammatical gender
+    // OS: V
+    ACTION_TERMS_OF_ADDRESS_SPECIFIED = 1905;
+
+    // ACTION: Settings > Battery > Battery Manager > Restricted apps
+    // CATEGORY: SETTINGS
+    // OS: V
+    ACTION_APP_RESTRICTED_LIST_MANAGED = 1906;
 }
 
 /**
@@ -4526,10 +4558,15 @@ enum PageId {
     // OS: V
     LEAVE_POWER_USAGE_MANAGE_BACKGROUND = 2069;
 
-    // OPEN: Settings > Accessibility > Easy pre-set
+    // OPEN: Settings > Accessibility > Easy read
+    // CATEGORY: SETTINGS
+    // OS: UQPR3
+    SETTINGS_EASY_PRESET = 2070;
+
+    // OPEN: Settings > Network & internet > SIMs > Satellite Messaging
     // CATEGORY: SETTINGS
     // OS: V
-    SETTINGS_EASY_PRESET = 2070;
+    SATELLITE_SETTING = 2071;
 }
 
 // Battery Saver schedule types.

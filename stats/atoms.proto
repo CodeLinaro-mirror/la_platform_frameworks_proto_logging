@@ -29,7 +29,6 @@ import "frameworks/proto_logging/stats/atoms/corenetworking/connectivity/connect
 import "frameworks/proto_logging/stats/atoms/display/display_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/dnd/dnd_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/gps/gps_atoms.proto";
-import "frameworks/proto_logging/stats/atoms/grammaticalinflection/grammatical_inflection.proto";
 import "frameworks/proto_logging/stats/atoms/hardware/biometrics/biometrics_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/hotword/hotword_atoms.proto";
 import "frameworks/proto_logging/stats/atoms/input/input_atoms.proto";
@@ -292,7 +291,7 @@ message Atom {
         DocsUISearchModeReported docs_ui_search_mode_reported = 119 [(module) = "docsui"];
         DocsUISearchTypeReported docs_ui_search_type_reported = 120 [(module) = "docsui"];
         DataStallEvent data_stall_event = 121 [(module) = "network_stack"];
-        RescuePartyResetReported rescue_party_reset_reported = 122 [(module) = "framework"];
+        RescuePartyResetReported rescue_party_reset_reported = 122 [(module) = "crashrecovery", (module) = "framework"];
         SignedConfigReported signed_config_reported = 123 [(module) = "framework"];
         GnssNiEventReported gnss_ni_event_reported = 124 [(module) = "framework"];
         BluetoothLinkLayerConnectionEvent bluetooth_link_layer_connection_event =
@@ -323,7 +322,7 @@ message Atom {
         SpeechDspStatReported speech_dsp_stat_reported = 145;
         UsbContaminantReported usb_contaminant_reported = 146 [(module) = "framework"];
         WatchdogRollbackOccurred watchdog_rollback_occurred =
-                147 [(module) = "framework", (module) = "statsd"];
+                147 [(module) = "framework", (module) = "crashrecovery", (module) = "statsd"];
         BiometricSystemHealthIssueDetected biometric_system_health_issue_detected =
                 148 [(module) = "framework"];
         BubbleUIChanged bubble_ui_changed = 149 [(module) = "framework"];
@@ -910,7 +909,6 @@ message Atom {
         view.inputmethod.ImeRequestFinished ime_request_finished = 581 [(module) = "framework"];
         usb.UsbComplianceWarningsReported usb_compliance_warnings_reported = 582 [(module) = "framework"];
         locale.AppSupportedLocalesChanged app_supported_locales_changed = 583 [(module) = "framework"];
-        grammaticalinflection.ApplicationGrammaticalInflectionChanged grammatical_inflection_changed = 584 [(module) = "framework"];
         providers.mediaprovider.MediaProviderVolumeRecoveryReported
             media_provider_volume_recovery_reported = 586 [(module) = "mediaprovider"];
         hardware.biometrics.BiometricPropertiesCollected
@@ -945,6 +943,7 @@ message Atom {
     extensions 550; // ArtDeviceDatumReported art_device_datum_reported
     extensions 565; // ArtDatumDeltaReported art_datum_delta_reported
     extensions 579; // AppSearchSchemaMigrationStatsReported app_search_schema_migration_stats_reported
+    extensions 584; // ApplicationGrammaticalInflectionChanged application_grammatical_inflection_changed
     extensions 585; // CredentialManagerApiCalled credential_manager_api_called
     extensions 593; // ExpressHistogramSampleReported express_histogram_sample_reported
     extensions 598; // AdServicesBackCompatGetTopicsReported ad_services_back_compat_get_topics_reported
@@ -1142,12 +1141,34 @@ message Atom {
     extensions 793; // AdFilteringProcessJoinCAReported ad_filtering_process_join_ca_reported
     extensions 794; // AdFilteringProcessAdSelectionReported ad_filtering_process_ad_selection_reported
     extensions 795; // AdCounterHistogramUpdaterReported ad_counter_histogram_updater_reported
+    extensions 796; // SdkSandboxRestrictedAccessInSession sdk_sandbox_restricted_access_in_session
+    extensions 797; // CarCalmModeEventReported car_calm_mode_event_reported
+    extensions 798; // MediaEditingEndedReported media_editing_ended_reported
+    extensions 799; // SELinux selinux_audit_log
+    extensions 800; // CellularIdentifierDisclosed cellular_identifier_disclosed
+    extensions 801; // LastScreenOnFragmentReported last_screen_on_fragment_reported
+    extensions 802; // WsWatchFaceRestrictedComplicationsImpacted ws_watch_face_restricted_complications_impacted
+    extensions 803; // WsWatchFaceDefaultRestrictedComplicationsRemoved ws_watch_face_default_restricted_complications_removed
+    extensions 804; // WsComplicationsImpactedNotificationEventReported ws_complications_impacted_notification_event_reported
+    extensions 805; // SoftApStateChanged soft_ap_state_changed
+    extensions 806; // ExternalDisplayStateChanged external_display_state_changed
+    extensions 807; // SignatureVerification signature_verification
+    extensions 808; // KAnonImmediateSignJoinStatusReported k_anon_immediate_sign_join_status_reported
+    extensions 809; // KAnonBackgroundJobStatusReported k_anon_background_job_status_reported
+    extensions 810; // KAnonInitializeStatusReported k_anon_initialize_status_reported
+    extensions 811; // KAnonSignStatusReported k_anon_sign_status_reported
+    extensions 812; // KAnonJoinStatusReported k_anon_join_status_reported
+    extensions 813; // KAnonKeyAttestationStatusReported k_anon_key_attestation_status_reported
+    extensions 814; // GetAdSelectionDataApiCalled get_ad_selection_data_api_called
+    extensions 815; // GetAdSelectionDataBuyerInputGenerated get_ad_selection_data_buyer_input_generated
+    extensions 816; // SystemGrammaticalInflectionChanged system_grammatical_inflection_changed
+    extensions 817; // BiometricFRRNotification biometric_frr_notification
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10205
+    // Next: 10207
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1387,7 +1408,9 @@ message Atom {
     extensions 10201; // ThermalHeadroomThresholds thermal_headroom_thresholds
     extensions 10202; // Reserved for b/308823939.
     extensions 10203; // Reserved for b/308823939.
-    extensions 10204; // Reserved for b/309512867.
+    extensions 10204; // MobileBytesTransferByProcState mobile_bytes_transfer_by_proc_state
+    extensions 10205; // ArtDeviceStatus art_device_status
+    extensions 10206; // WsFavouriteWatchFaceSnapshot ws_favorite_watch_face_snapshot
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -1969,6 +1992,8 @@ message WifiDisconnectReported {
         DISCONNECT_NEW_CONNECTION_USER = 10023;
         // New connection triggered by non-user
         DISCONNECT_NEW_CONNECTION_OTHERS = 10024;
+        // Wi-Fi 7 is enabled or disabled for this network
+        DISCONNECT_NETWORK_WIFI7_TOGGLED = 10025;
     }
 
     // How long the session lasted from successful connection to disconnect.
@@ -2241,7 +2266,7 @@ message ProcessLifeCycleStateChanged {
  * Logs when the ble scan state changes.
  *
  * Logged from:
- *   packages/apps/Bluetooth/src/com/android/bluetooth/gatt/AppScanStats.java
+ *   packages/apps/Bluetooth/src/com/android/bluetooth/le_scan/AppScanStats.java
  */
 message BleScanStateChanged {
     repeated AttributionNode attribution_node = 1
@@ -2272,7 +2297,7 @@ message BleScanStateChanged {
  * Logs reporting of a ble scan finding results.
  *
  * Logged from:
- *   packages/apps/Bluetooth/src/com/android/bluetooth/gatt/AppScanStats.java
+ *   packages/apps/Bluetooth/src/com/android/bluetooth/le_scan/AppScanStats.java
  */
 // TODO: Consider also tracking per-scanner-id.
 message BleScanResultReceived {
@@ -2354,7 +2379,7 @@ message DeferredJobStatsReported {
  *   frameworks/base/services/core/java/com/android/server/job/JobSchedulerService.java
  *   frameworks/base/services/core/java/com/android/server/job/JobServiceContext.java
  *
- * Next tag: 52
+ * Next tag: 54
  */
 message ScheduledJobStateChanged {
     repeated AttributionNode attribution_node = 1;
@@ -2534,6 +2559,15 @@ message ScheduledJobStateChanged {
     // The number of required flexible job constraints that have been dropped for this job.
     // num_required_flex_constraints = num_applied_flex_constraints - num_dropped_flex_constraints.
     optional int32 num_dropped_flex_constraints = 51;
+
+    // Trace tag set via JobInfo.Builder.setTraceTag(). Basic PII filtering has been applied,
+    // but further filtering should be done by clients.
+    optional string filtered_trace_tag = 52;
+
+    // Set of tags set by the app to characterize the work being done. Set via
+    // JobInfo.Builder.addDebugTag(). Basic PII filtering has been applied,
+    // but further filtering should be done by clients.
+    repeated string filtered_debug_tags = 53;
 }
 
 /**
@@ -3219,6 +3253,11 @@ message BluetoothEnabledStateChanged {
     optional android.bluetooth.EnableDisableReasonEnum reason = 3;
     // If the reason is an application request, this will be the package name.
     optional string pkg_name = 4;
+    // Previous state. Default: UNKNOWN if there is no previous state.
+    optional State previous_state = 5;
+    // Timedelta in milliseconds since the last state changed.
+    // Default: 0 if there is no previous state.
+    optional int64 time_since_last_changed_millis = 6;
 }
 
 /**
@@ -3479,6 +3518,8 @@ message WatchdogRollbackOccurred {
         REASON_APP_CRASH = 3;
         REASON_APP_NOT_RESPONDING = 4;
         REASON_NATIVE_CRASH_DURING_BOOT = 5;
+        REASON_NETWORK_RELATED_CRASH = 6;
+        REASON_BOOT_LOOPING = 7;
     }
     optional RollbackReasonType rollback_reason = 4;
 
@@ -4607,18 +4648,22 @@ message BatteryCausedShutdown {
  *   frameworks/base/services/core/java/com/android/server/stats/StatsCompanionService.java
  */
 message ThermalThrottlingSeverityStateChanged {
-    // The type of temperature being reported (CPU, GPU, SKIN, etc)
-    optional android.os.TemperatureTypeEnum sensor_type = 1;
+  // The type of temperature being reported (CPU, GPU, SKIN, etc)
+  optional android.os.TemperatureTypeEnum sensor_type = 1
+      [(state_field_option).primary_field = true];
 
-    // The name of the temperature source. Eg. CPU0
-    optional string sensor_name = 2;
+  // The name of the temperature source. Eg. CPU0
+  optional string sensor_name = 2 [(state_field_option).primary_field = true];
 
-    // Temperature in tenths of a degree C.
-    // For BCL, it is decimillivolt, decimilliamps, and percentage * 10.
-    optional int32 temperature_deci_celsius = 3;
+  // Temperature in tenths of a degree C.
+  // For BCL, it is decimillivolt, decimilliamps, and percentage * 10.
+  optional int32 temperature_deci_celsius = 3;
 
-    // Relative severity of the throttling, see enum definition.
-    optional android.os.ThrottlingSeverityEnum severity = 4;
+  // Relative severity of the throttling, see enum definition.
+  optional android.os.ThrottlingSeverityEnum severity = 4 [
+    (state_field_option).exclusive_state = true,
+    (state_field_option).nested = false
+  ];
 }
 
 /**
@@ -4714,6 +4759,7 @@ message StyleUIChanged {
     optional bool toggle_on = 29;
     optional string shortcut = 30;
     optional string shortcut_slot_id = 31;
+    optional int32 lock_effect_id_hash = 32;
 }
 
 /**
@@ -5582,7 +5628,7 @@ message ForegroundServiceStateChanged {
         EXIT = 2;
         DENIED = 3;
         API_CALL = 4; // this event is to annotate API call.
-        TIMED_OUT = 5; // SHORT_SERVICE timed out.
+        TIMED_OUT = 5; // time-restricted fgs type timed out.
     }
     optional State state = 3;
 
@@ -6321,7 +6367,10 @@ message BiometricEnrolled {
     optional int32 sensor_id = 5;
     // The ambient light lux when the user enrolled.
     optional float ambient_light_lux = 6;
+    // The source for where this enrollment came frame
+    optional android.hardware.biometrics.EnrollmentSourceEnum enroll_source = 7;
 }
+
 
 /*
  * Logs when one of the BiometricPrompt#authenticate() method variants is called.
@@ -10249,6 +10298,7 @@ message DataStallEvent {
 message RescuePartyResetReported {
     // The rescue level of this reset. A value of 0 indicates missing or unknown level information.
     optional int32 rescue_level = 1;
+    optional string rescue_level_string = 2;
 }
 
 /**
@@ -10893,7 +10943,7 @@ message SplitscreenUIChanged {
         CHILD_TASK_ENTER_PIP = 9;
         RECREATE_SPLIT = 10;
         FULLSCREEN_SHORTCUT = 11;
-        ENTER_DESKTOP = 12;
+        DESKTOP_MODE = 12;
     }
 
     // The event action
@@ -14347,7 +14397,7 @@ message PerfettoUploaded {
     // "PERFETTO_CMD" prefix to make clear they are specific to perfetto_cmd.
     // This state exists because of legacy reasons (i.e. these values existed
     // before go/perfetto-monitoring was a thing).
-    // Next id: 54.
+    // Next id: 55.
     enum Event {
         PERFETTO_UNDEFINED = 0;
 
@@ -14399,6 +14449,7 @@ message PerfettoUploaded {
         PERFETTO_TRACED_ENABLE_TRACING_INVALID_FILTER = 47;
         PERFETTO_TRACED_ENABLE_TRACING_OOB_TARGET_BUFFER = 48;
         PERFETTO_TRACED_ENABLE_TRACING_INVALID_TRIGGER_MODE = 52;
+        PERFETTO_TRACED_ENABLE_TRACING_INVALID_BR_FILENAME = 54;
 
         // Checkpoints inside perfetto_cmd after tracing has finished.
         PERFETTO_ON_TRACING_DISABLED = 4;
@@ -20079,6 +20130,9 @@ message PrivacySensorToggleInteraction {
         ACTION_UNKNOWN = 0;
         TOGGLE_ON = 1;
         TOGGLE_OFF = 2;
+        AUTOMOTIVE_DRIVER_ASSISTANCE_HELPFUL_APPS = 3;
+        AUTOMOTIVE_DRIVER_ASSISTANCE_REQUIRED_APPS = 4;
+        AUTOMOTIVE_DRIVER_ASSISTANCE_APPS = 5;
     }
 
     // Action taken on sensor.
@@ -21985,6 +22039,9 @@ message AdServicesApiCalled {
     //  * reportInteraction()
     //  * updateAdCounterHistogram()
     //  * fetchAndJoinCustomAudience()
+    //  * getAdSelectionData()
+    //  * persistAdSelectionResult()
+    //  * scheduleCustomAudienceUpdate()
     //
     // Measurement - client side
     //   * register() : SOURCE
@@ -22004,6 +22061,9 @@ message AdServicesApiCalled {
     // AdExtDataService
     //   * onGetAdServicesExtData()
     //   * onPutAdServicesExtData()
+    //
+    // PAS
+    //   * updateSignals()
 
 
     enum AdServicesApiClassType {
@@ -22014,6 +22074,7 @@ message AdServicesApiCalled {
         ADID = 4;
         APPSETID = 5;
         ADEXT_DATA_SERVICE = 6;
+        COMMON = 7;
     }
 
     enum AdServicesApiName {
@@ -22046,6 +22107,11 @@ message AdServicesApiCalled {
         REGISTER_SOURCES = 26;
         GET_AD_SERVICES_EXT_DATA = 27;
         PUT_AD_SERVICES_EXT_DATA = 28;
+        GET_ADSERVICES_COMMON_STATES = 29;
+        GET_AD_SELECTION_DATA = 30;
+        PERSIST_AD_SELECTION_RESULT = 31;
+        UPDATE_SIGNALS = 32;
+        SCHEDULE_CUSTOM_AUDIENCE_UPDATE = 33;
     }
 
     optional AdServicesApiClassType api_class = 1 [deprecated = true];
@@ -22058,7 +22124,7 @@ message AdServicesApiCalled {
 
     optional int32 latency_millis = 5;
 
-    // response_code is the error/failure code for the given api.
+    // response_code is the error code for the given api.
     optional int32 response_code = 6;
 }
 
@@ -22598,6 +22664,9 @@ message AutofillPresentationEventReported {
 
   // True if the request is directed to the credential autofill service.
   optional bool is_credential_request = 31;
+
+  // True if the response is from webview requesting credential autofill service.
+  optional bool webview_requested_credential = 32;
 }
 
 // Tells how Autofill dataset was/will-be displayed.
@@ -23668,6 +23737,8 @@ message AdServicesSettingsUsageReported {
         PRIVACY_SANDBOX_ENTRY_POINT_CLICKED = 67;
         // daily maintenance job was run.
         DAILY_MAINTENANCE_JOB_FINISHED = 68;
+        // GA user clicked the 2nd additional info button on the landing page.
+        GA_UX_LANDING_PAGE_ADDITIONAL_INFO_2_CLICKED = 69;
     }
     // UI action performed by user.
     optional AdServiceSettingsName action = 2;
@@ -23741,6 +23812,8 @@ message AdServicesSettingsUsageReported {
         BETA_UX = 3;
         // UX for Android RVC.
         RVC_UX = 4;
+        // GA UX with Updated PAS APIs
+        GA_UX_WITH_PAS = 5;
     }
 
     // Type of privacy sandbox UX.
@@ -23764,6 +23837,10 @@ message AdServicesSettingsUsageReported {
         CONSENT_NOTIFICATION_RESET_CHANNEL = 6;
         // 2nd GA notification post R OTA.
         RVC_POST_OTA_NOTIFICATION_CHANNEL = 7;
+        // PAS first notification channel
+        PAS_FIRST_NOTIFICATION_CHANNEL = 8;
+        // PAS renotify notification channel
+        PAS_RENOTIFY_NOTIFICATION_CHANNEL = 9;
     }
 
     // Type of privacy sandbox enrollment channel.

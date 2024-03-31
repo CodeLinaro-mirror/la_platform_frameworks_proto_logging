@@ -1148,7 +1148,7 @@ message Atom {
     extensions 798; // MediaEditingEndedReported media_editing_ended_reported
     extensions 799; // SELinux selinux_audit_log
     extensions 800; // CellularIdentifierDisclosed cellular_identifier_disclosed
-    extensions 801; // LastScreenOnFragmentReported last_screen_on_fragment_reported
+    // reserved 801
     extensions 802; // WsWatchFaceRestrictedComplicationsImpacted ws_watch_face_restricted_complications_impacted
     extensions 803; // WsWatchFaceDefaultRestrictedComplicationsRemoved ws_watch_face_default_restricted_complications_removed
     extensions 804; // WsComplicationsImpactedNotificationEventReported ws_complications_impacted_notification_event_reported
@@ -1174,10 +1174,18 @@ message Atom {
     extensions 827; // EnhancedConfirmationDialogResultReported
     extensions 828; // EnhancedConfirmationRestrictionCleared
     extensions 829; // NotificationListenerService
-    extensions 830; // SensitiveContentProtectionSession
+    extensions 830; // SensitiveContentMediaProjectionSession
     extensions 831; // SensitiveNotificationAppProtectionSession
     extensions 832; // SensitiveNotificationAppProtectionApplied
     extensions 833; // SensitiveNotificationRedaction
+    extensions 834; // BackgroundJobSchedulingReported background_job_scheduling_reported
+    extensions 835; // SensitiveContentAppProtection
+    extensions 836; // ScreenTimeoutOverrideReported screen_timeout_override_reported
+    extensions 837; // ScreenInteractiveSessionReported screen_interactive_session_reported
+    extensions 838; // ExampleIteratorNextLatencyReported example_iterator_next_latency_reported
+    extensions 839; // AdpfHintSessionTidCleanup adpf_hint_session_tid_cleanup
+    extensions 840; // TopicsEncryptionEpochComputationReported topics_encryption_epoch_computation_reported
+    extensions 841; // TopicsEncryptionGetTopicsReported topics_encryption_get_topics_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1432,7 +1440,7 @@ message Atom {
     // DO NOT USE field numbers above 100,000 in AOSP.
     // Field numbers 100,000 - 199,999 are reserved for non-AOSP (e.g. OEMs) to use.
     // Field numbers 200,000 and above are reserved for future use; do not use them at all.
-    reserved 54, 58, 83, 360 to 363, 492, 597, 10008, 10036, 10040, 10041, 21004, 21005;
+    reserved 54, 58, 83, 360 to 363, 492, 597, 801, 10008, 10036, 10040, 10041, 21004, 21005;
 }
 
 /*
@@ -1704,7 +1712,10 @@ message MemoryFactorStateChanged {
         CRITICAL = 4;   // critical memory.
 
     }
-    optional State factor = 1 [(state_field_option).exclusive_state = true];
+    optional State factor = 1 [
+        (state_field_option).exclusive_state = true,
+        (state_field_option).nested = false
+    ];
 }
 
 /**
@@ -2061,7 +2072,9 @@ message WifiDisconnectReported {
  */
 message WifiConnectionStateChanged {
     optional bool is_connected = 1 [
-            (state_field_option).exclusive_state = true];
+        (state_field_option).exclusive_state = true,
+        (state_field_option).nested = false
+    ];
 
     // Band bucket the connected network was on.
     // Filled for both connected and disconnected cases.
@@ -5993,7 +6006,7 @@ message LmkKillOccurred {
  */
 message AppDied {
     // timestamp(elapsedRealtime) of record creation
-    optional uint64 timestamp_millis = 1 [(state_field_option).exclusive_state = true];
+    optional uint64 timestamp_millis = 1;
 }
 
 /**
@@ -7000,7 +7013,10 @@ message PrivacyIndicatorsInteracted {
         DIALOG_LINE_ITEM = 5;
     }
 
-    optional Type type = 1 [(state_field_option).exclusive_state = true];
+    optional Type type = 1 [
+        (state_field_option).exclusive_state = true,
+        (state_field_option).nested = false
+    ];
 }
 
 /**
@@ -7106,6 +7122,9 @@ message RoleRequestResultReported {
         // role request was ignored because the user is blocked from changing
         // roles via DISALLOW_CONFIG_DEFAULT_APPS user restriction
         IGNORED_USER_RESTRICTION = 9;
+        // role request was ignored when the package is enhanced confiramtion
+        // restricted
+        IGNORED_ENHANCED_CONFIRMATION_RESTRICTION = 10;
     }
     // The result of the role request
     optional Result result = 9;
@@ -15532,7 +15551,7 @@ message CellularServiceState {
     optional bool override_voice_service = 13;
 
     // Whether mobile data is enable.
-    optional bool isDataEnabled = 14;
+    optional bool is_data_enabled = 14;
 
     // When the voice RAT is NETWORK_TYPE_IWLAN, determines whether it is over
     // cross-SIM calling (WiFi calling over other SIM's cellular data).
@@ -15734,6 +15753,9 @@ message IncomingSms {
 
     // Whether the message was received with an enterprise profile.
     optional bool is_managed_profile = 16;
+
+    // Whether the message was received over non-terrestrial networks.
+    optional bool is_ntn = 17;
 }
 
 /**
@@ -15814,6 +15836,12 @@ message OutgoingSms {
 
     // Whether the message was sent with an enterprise profile.
     optional bool is_managed_profile = 18;
+
+    // Whether the message is an emergency or not.
+    optional bool is_emergency = 19;
+
+    // Whether the message was sent over non-terrestrial networks.
+    optional bool is_ntn = 20;
 }
 
 /**
@@ -16444,6 +16472,8 @@ message SharesheetStarted {
         CONTENT_PREVIEW_IMAGE = 1;  // The preview shown in the sharesheet is an image.
         CONTENT_PREVIEW_FILE = 2;  // The preview shown in the sharesheet is a file.
         CONTENT_PREVIEW_TEXT = 3;  // The preview shown in the sharesheet is text.
+        // Preview is toggleable media items (Shareousel):
+        CONTENT_PREVIEW_TOGGLEABLE_MEDIA = 4;
     }
     // How the sharesheet preview is presented.
     optional SharesheetPreviewType preview_type = 8;
@@ -19875,7 +19905,10 @@ message LocationTimeZoneProviderStateChanged {
     }
 
     // The state of the provider.
-    optional State state = 2 [(state_field_option).exclusive_state = true];
+    optional State state = 2 [
+        (state_field_option).exclusive_state = true,
+        (state_field_option).nested = false
+    ];
 }
 
 /*
@@ -22699,6 +22732,13 @@ message AutofillPresentationEventReported {
 
   // True if the response is from webview requesting credential autofill service.
   optional bool webview_requested_credential = 32;
+
+  // Count of views that can be filled as per the provider service.
+  optional int64 views_fillable_total_count = 33;
+
+  // Count of views that failed to receive autofill values. These are minimum counts.
+  // It's possible that additional views themselves didn't fill correctly.
+  optional int64 views_filled_failure_count = 34;
 }
 
 // Tells how Autofill dataset was/will-be displayed.
@@ -23262,6 +23302,9 @@ message IncomingMms {
 
     // Whether the MMS was received with an enterprise profile.
     optional bool is_managed_profile = 12;
+
+    // Whether the MMS was received over non-terrestrial networks.
+    optional bool is_ntn = 13;
 }
 
 /**
@@ -23315,6 +23358,9 @@ message OutgoingMms {
 
     // Whether the MMS was sent with an enterprise profile.
     optional bool is_managed_profile = 13;
+
+    // Whether the MMS was sent over non-terrestrial networks.
+    optional bool is_ntn = 14;
 }
 
 message PrivacySignalNotificationInteraction {
@@ -24089,6 +24135,8 @@ message IwlanSetupDataCallResultReported {
   optional string iwlan_error_wrapped_stack_first_frame = 18;
   // Error count of the same error cause
   optional int32 error_count_of_same_cause = 19;
+  // Underlying network validation status
+  optional bool is_underlying_network_validated = 20;
 }
 
 /**

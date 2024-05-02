@@ -1187,6 +1187,27 @@ message Atom {
     extensions 840; // TopicsEncryptionEpochComputationReported topics_encryption_epoch_computation_reported
     extensions 841; // TopicsEncryptionGetTopicsReported topics_encryption_get_topics_reported
     extensions 842; // AdServicesShellCommandCalled adservices_shell_command_called
+    extensions 843; // UpdateSignalsApiCalled update_signals_api_called
+    extensions 844; // EncodingJobRun encoding_job_run
+    extensions 845; // EncodingJsFetch encoding_js_fetch
+    extensions 846; // EncodingJsExecution encoding_js_execution
+    extensions 847; // PersistAdSelectionResultCalled persist_ad_selection_result_called
+    extensions 848; // ServerAuctionKeyFetchCalled server_auction_key_fetch_called
+    extensions 849; // ServerAuctionBackgroundKeyFetchScheduled server_auction_background_key_fetch_enabled
+    extensions 850; // VpnConnectionStateChanged vpn_connection_state_changed
+    extensions 851; // VpnConnectionReported vpn_connection_reported
+    extensions 852; // CarWakeupFromSuspendReported car_wakeup_from_suspend_reported
+    extensions 853; // ExcessiveBinderProxyCountReported excessive_binder_proxy_count_reported
+    extensions 854; // DataRatStateChanged data_rat_state_changed
+    extensions 855; // NfcObserveModeStateChanged nfc_observe_mode_state_changed
+    extensions 856; // NfcFieldChanged nfc_field_changed
+    extensions 857; // NfcPollingLoopNotificationReported nfc_polling_loop_notification_reported
+    extensions 858; // NfcProprietaryCapabilitiesReported nfc_proprietary_capabilities_reported
+    extensions 859; // PdfLoadReported pdf_load_reported
+    extensions 860; // PdfApiUsageReported pdf_api_usage_reported
+    extensions 861; // PdfSearchReported pdf_search_reported
+    extensions 862; // RemoteDeviceInformationWithMetricId remote_device_information_with_metric_id
+    extensions 863; // ComponentStateChangedReported component_state_changed_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1436,6 +1457,8 @@ message Atom {
     extensions 10205; // ArtDeviceStatus art_device_status
     extensions 10206; // WsFavouriteWatchFaceSnapshot ws_favorite_watch_face_snapshot
     extensions 10207; // DataNetworkValidation data_network_validation
+    // 10208 is reserved due to removing the old atom.
+    extensions 10209; // Reserved for b/324602949
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -2168,6 +2191,8 @@ message WifiP2pConnectionReported {
     optional bool fallback_to_negotiation_on_invite_status_info_unavailable = 11;
     // The try count of connection
     optional int32 try_count = 12;
+    // The Attribution tag to identify the caller
+    optional string attribution_tag = 13;
 }
 
 /**
@@ -5408,6 +5433,18 @@ message AppStartOccurred {
     // How long since this package was stopped, if it was in
     // package_stopped_state == PACKAGE_STATE_STOPPED
     optional int64 millis_since_stopped = 28;
+
+    /**
+     * The type of multi-window launch.
+     * This should match the constants declared in ActivityMetricsLogger.
+     */
+    enum MultiWindowLaunchType {
+        LAUNCH_TYPE_UNSPECIFIED = 0;
+        LAUNCH_TYPE_APP_PAIR = 1;
+    }
+
+    // The multi-indow launch type
+    optional MultiWindowLaunchType multi_window_launch_type = 29;
 }
 
 message AppStartCanceled {
@@ -5945,6 +5982,7 @@ message LmkKillOccurred {
         LOW_MEM_AND_SWAP_UTIL = 7;
         LOW_FILECACHE_AFTER_THRASHING = 8;
         LOW_MEM = 9;
+        DIRECT_RECL_STUCK = 10;
     }
 
     // The uid if available. -1 means not available.
@@ -10998,6 +11036,7 @@ message SplitscreenUIChanged {
         RECREATE_SPLIT = 10;
         FULLSCREEN_SHORTCUT = 11;
         DESKTOP_MODE = 12;
+        FULLSCREEN_REQUEST = 13;
     }
 
     // The event action
@@ -14403,6 +14442,9 @@ message CameraActionEvent {
     optional bool used_ultrawide = 26;
 
     optional bool used_zoom_override = 27;
+
+    optional int32 most_requested_fps_range_min = 28;
+    optional int32 most_requested_fps_range_max = 29;
 }
 
 /**
@@ -15467,6 +15509,9 @@ message VoiceCallSession {
 
     // Whether Vonr is enabled
     optional bool vonr_enabled = 41;
+
+    // Whether the call is over non-terrestrial networks.
+    optional bool is_ntn = 42;
 }
 
 /**
@@ -15557,6 +15602,9 @@ message CellularServiceState {
     // When the voice RAT is NETWORK_TYPE_IWLAN, determines whether it is over
     // cross-SIM calling (WiFi calling over other SIM's cellular data).
     optional bool is_iwlan_cross_sim = 15;
+
+    // Whether the device is using non-terrestrial networks.
+    optional bool is_ntn = 16;
 }
 
 /**
@@ -16020,6 +16068,9 @@ message DataCallSession {
     // When the 'rat_at_end' field is IWLAN, determines if the data call setup was
     // over cross-SIM calling (Wifi calling over cellular data).
     optional bool is_iwlan_cross_sim = 23;
+
+    // Whether the call is over non-terrestrial networks.
+    optional bool is_ntn = 24;
 }
 
 /**

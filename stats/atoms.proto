@@ -58,7 +58,6 @@ import "frameworks/proto_logging/stats/enums/bluetooth/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/hci/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/hfp/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/leaudio/enums.proto";
-import "frameworks/proto_logging/stats/enums/bluetooth/rfcomm/enums.proto";
 import "frameworks/proto_logging/stats/enums/bluetooth/smp/enums.proto";
 import "frameworks/proto_logging/stats/enums/contexthub/enums.proto";
 import "frameworks/proto_logging/stats/enums/debug/enums.proto";
@@ -1211,6 +1210,9 @@ message Atom {
     extensions 864; // AdServicesMeasurementProcessOdpRegistration ad_services_measurement_process_odp_registration
     extensions 865; // AdServicesMeasurementNotifyRegistrationToOdp ad_services_measurement_notify_registration_to_odp
     extensions 866; // AppRestrictionStateChanged app_restriction_state_changed
+    extensions 867; // ScreenDimReported screen_dim_reported
+    extensions 868; // ChreSignificantMotionStateChanged chre_significant_motion_state_changed
+    extensions 869; // NavHandleTouchPoints nav_handle_touch_points
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 900.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2089,6 +2091,9 @@ message WifiDisconnectReported {
 
     // Carrier id of the network.
     optional int32 carrier_id = 13;
+
+    // uid of the caller who initiated this connection
+    optional int32 connection_uid = 14 [(is_uid) = true];
 }
 
 /**
@@ -15737,6 +15742,18 @@ message TelephonyNetworkRequestsV2 {
         CBS = 3;
         // Enterprise capability was requested.
         ENTERPRISE = 4;
+        //Satellite internet restricted capability was requested.
+        SATELLITE_INTERNET_RESTRICTED = 5;
+        //Satellite mms restricted capability was requested.
+        SATELLITE_MMS_RESTRICTED = 6;
+        //Satellite ims restricted capability was requested.
+        SATELLITE_IMS_RESTRICTED = 7;
+        //Satellite xcap restricted capability was requested.
+        SATELLITE_XCAP_RESTRICTED = 8;
+        //Satellite eims restricted capability was requested.
+        SATELLITE_EIMS_RESTRICTED = 9;
+        //Satellite supl restricted capability was requested.
+        SATELLITE_SUPL_RESTRICTED =10;
     }
     // Carrier ID of the SIM card.
     // See https://source.android.com/devices/tech/config/carrierid.
@@ -16074,6 +16091,9 @@ message DataCallSession {
 
     // Whether the call is over non-terrestrial networks.
     optional bool is_ntn = 24;
+
+    // Determines if current data call was over satellite transport
+    optional bool is_satellite_transport = 25;
 }
 
 /**

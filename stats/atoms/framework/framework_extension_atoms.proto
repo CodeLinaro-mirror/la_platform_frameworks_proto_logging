@@ -22,6 +22,7 @@ import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
 import "frameworks/proto_logging/stats/enums/hardware/biometrics/enums.proto";
 import "frameworks/proto_logging/stats/enums/app_shared/app_enums.proto";
+import "frameworks/proto_logging/stats/enums/app_shared/app_op_enums.proto";
 import "frameworks/proto_logging/stats/enums/os/enums.proto";
 
 option java_package = "com.android.os.framework";
@@ -58,6 +59,8 @@ extend Atom {
     optional AppOpNoteOpOrCheckOpBinderApiCalled app_op_note_op_or_check_op_binder_api_called = 943 [(module) = "framework"];
     optional FrameworkWakelockInfo framework_wakelock_info = 10230 [(module) = "framework"];
     optional JankFrameCountByWidget jank_frame_count_by_widget = 950 [(module)="framework"];
+    optional IntentCreatorTokenAdded intent_creator_token_added = 978 [(module)="framework"];
+    optional NotificationChannelClassification notification_channel_classification = 983 [(module) = "framework"];
 }
 
 /**
@@ -977,4 +980,44 @@ message JankFrameCountByWidget {
 
   // Histogram of frame duration overruns.
   repeated int32 frame_overrun_histogram = 9;
+}
+
+/**
+ * [Pushed atom] Logged when an IntentCreatorToken is added to an Intent.
+ *
+ * Pushed from:
+ *   frameworks/base/services/core/java/com/android/server/am/ActivityManagerService.java
+ *      #addCreatorToken
+ *
+ * Estimated Logging Rate:
+ *  Peak: 100 times per device per day.
+ *  Avg: 20 times per device per day.
+ */
+message IntentCreatorTokenAdded {
+  // creator uid
+  optional int32 creator_uid = 1 [(is_uid) = true];
+  // true if the creator and top level intent target share the same package
+  optional bool is_optimized = 2;
+}
+
+/**
+ * Reports a notification got an Adjustment with the KEY_TYPE value set
+ * Logged from:
+ *   frameworks/base/services/core/java/com/android/server/notification/
+ * Estimated Logging Rate:
+ *   Peak: 300 times per device per day. | Avg: 40 times per device per day.
+ *
+ */
+message NotificationChannelClassification {
+    // Was the notification reclassified to a new channel after it was already posted.
+    optional bool receive_adjustment_after_post = 1;
+
+    // Was the notification high enough priority to be "alerting" before it got reclassified.
+    optional bool was_alerting = 2;
+
+    // The new channel type the notification has been reclassified as (e.g., Adjustment.TYPE_NEWS).
+    optional int32 type = 3;
+
+    // The length of the lifetime of the notification up to when it got reclassified.
+    optional int32 latency_ms = 4;
 }

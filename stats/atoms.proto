@@ -1331,6 +1331,7 @@ message Atom {
     extensions 1002; // PopulationDensityProviderLoadingReported population_density_provider_loading_reported
     extensions 1003; // DensityBasedCoarseLocationsUsageReported density_based_coarse_locations_usage_reported
     extensions 1004; // DensityBasedCoarseLocationsProviderQueryReported density_based_coarse_locations_provider_query_reported
+    extensions 1005; // WsNotificationApiUsageReported ws_notification_api_usage_reported
     extensions 9999; // Atom9999 atom_9999
 
     // StatsdStats tracks platform atoms with ids up to 900.
@@ -1964,6 +1965,10 @@ message WifiHealthStatReported {
    optional bool is_wifi_predicted_as_usable = 9;
    // Wi-Fi usability state as predicted by the scorer
    optional android.net.wifi.WifiPredictedUsabilityState wifi_predicted_usability_state = 10;
+   // Wi-Fi Tx link speed
+   optional int32 txLinkSpeed = 11;
+   // Wi-Fi Rx link speed
+   optional int32 rxLinkSpeed = 12;
 }
 
 /**
@@ -2074,6 +2079,8 @@ message WifiConnectionResultReported {
     optional android.net.wifi.TofuConfiguration tofu_configuration = 18;
     // uid of the caller who initiated this connection
     optional int32 connection_uid = 19 [(is_uid) = true];
+    // connection channel frequency
+    optional int32 frequency = 20;
 }
 
 /**

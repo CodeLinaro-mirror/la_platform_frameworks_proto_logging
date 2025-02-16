@@ -285,6 +285,7 @@ rust_library {
         "libthiserror",
     ],
     apex_available: [
+        "//apex_available:platform",
         "com.android.resolv",
         "com.android.virt",
     ],
@@ -300,6 +301,9 @@ genrule {
     ],
 }
 
+// libstatslog_rust is available from "//apex_available:platform" only.
+// If you want to support libstatslog from Rust in other apex, you should create
+// a new libstatslog_<module>_rust library (e.g. libstatslog_dns_resolver_rust).
 rust_library {
     name: "libstatslog_rust",
     crate_name: "statslog_rust",
@@ -311,11 +315,6 @@ rust_library {
         "libstatslog_rust_header",
         "libstatspull_bindgen",
     ],
-    apex_available: [
-        "com.android.resolv",
-        "com.android.virt",
-    ],
-    min_sdk_version: "29",
     flags: [
         "-A clippy::needless-lifetimes",
     ],

@@ -5440,6 +5440,23 @@ enum PageId {
     // ACTION: Settings > Notifications > Summarized notifications
     // CATEGORY: SETTINGS
     SUMMARIZED_NOTIFICATIONS = 2140;
+
+    // OPEN: Settings > Network & internet > Ethernet
+    // CATEGORY: SETTINGS
+    ETHERNET_SETTINGS = 2141;
+
+    // OPEN: Settings > Network & internet > SIMs > {network} > Satellite messaging -> see all apps
+    // CATEGORY: SETTINGS
+    SATELLITE_APPS_LIST = 2142;
+
+    // OPEN: Settings > Audio stream confirm dialog > Turn off talkback dialog
+    // CATEGORY: SETTINGS
+    DIALOG_AUDIO_STREAM_CONFIRM_TURN_OFF_TALKBACK = 2143;
+
+    // OPEN: Settings > Connected devices > Connection preferences > Audio sharing > Audio stream
+    //       > Turn off talkback dialog
+    // CATEGORY: SETTINGS
+    DIALOG_AUDIO_STREAM_MAIN_TURN_OFF_TALKBACK = 2144;
 }
 
 // Battery Saver schedule types.

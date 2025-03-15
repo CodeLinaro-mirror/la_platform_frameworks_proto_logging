@@ -1355,9 +1355,10 @@ message Atom {
     extensions 1026; // HealthConnectSettingsRestoreInvoked health_connect_settings_restore_invoked
     extensions 1027; // HealthConnectRestoreEligibilityChecked health_connect_restore_eligibility_checked
     extensions 1028; // BroadcastProcessed broadcast_processed
+    extensions 1029; // ZramSetupExecuted zram_setup_executed
     extensions 9999; // Atom9999 atom_9999
 
-    // StatsdStats tracks platform atoms with ids up to 900.
+    // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
@@ -15479,6 +15480,11 @@ message ContactsProviderStatusReported {
         ADD_SIM_ACCOUNTS = 1;
         REMOVE_SIM_ACCOUNTS = 2;
         GET_SIM_ACCOUNTS = 3;
+        SET_DEFAULT_ACCOUNT_FOR_NEW_CONTACTS = 4;
+        GET_DEFAULT_ACCOUNT_FOR_NEW_CONTACTS = 5;
+        MOVE_LOCAL_CONTACTS_TO_DEFAULT_ACCOUNT = 6;
+        MOVE_SIM_CONTACTS_TO_DEFAULT_ACCOUNT = 7;
+        GET_ELIGIBLE_CLOUD_ACCOUNTS = 8;
     }
 
     enum ResultType {
@@ -15487,6 +15493,9 @@ message ContactsProviderStatusReported {
         FAIL = 2;
         ILLEGAL_ARGUMENT = 3;
         UNSUPPORTED_OPERATION = 4;
+
+        // Operation is targeting an incorrect account.
+        INCORRECT_ACCOUNT = 5;
     }
 
     enum CallerType {

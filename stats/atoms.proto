@@ -47,7 +47,7 @@ import "frameworks/proto_logging/stats/enums/app_shared/app_enums.proto";
 import "frameworks/proto_logging/stats/enums/app_shared/app_op_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/job/job_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/remoteprovisioner_enums.proto";
-import "frameworks/proto_logging/stats/enums/app/settings_enums.proto";
+import "frameworks/proto_logging/stats/enums/app/settings/settings_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/wearservices/wearservices_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/tvsettings_enums.proto";
 import "frameworks/proto_logging/stats/enums/app/wearsettings/wearsettings_enums.proto";
@@ -227,10 +227,10 @@ message Atom {
                 68 [(module) = "bluetooth"];
         GpsSignalQualityChanged gps_signal_quality_changed = 69 [(module) = "framework"];
         UsbConnectorStateChanged usb_connector_state_changed = 70 [(module) = "framework"];
-        SpeakerImpedanceReported speaker_impedance_reported = 71;
-        HardwareFailed hardware_failed = 72;
-        PhysicalDropDetected physical_drop_detected = 73;
-        ChargeCyclesReported charge_cycles_reported = 74;
+        SpeakerImpedanceReported speaker_impedance_reported = 71 [(module) = "statshidl"];
+        HardwareFailed hardware_failed = 72 [(module) = "statshidl"];
+        PhysicalDropDetected physical_drop_detected = 73 [(module) = "statshidl"];
+        ChargeCyclesReported charge_cycles_reported = 74 [(module) = "statshidl"];
         MobileConnectionStateChanged mobile_connection_state_changed = 75 [(module) = "telephony"];
         MobileRadioTechnologyChanged mobile_radio_technology_changed = 76 [(module) = "telephony"];
         UsbDeviceAttached usb_device_attached = 77 [(module) = "framework"];
@@ -250,9 +250,9 @@ message Atom {
             (module) = "sysui",
             (module) = "mediaprovider"
         ];
-        BatteryHealthSnapshot battery_health_snapshot = 91;
-        SlowIo slow_io = 92;
-        BatteryCausedShutdown battery_caused_shutdown = 93;
+        BatteryHealthSnapshot battery_health_snapshot = 91 [(module) = "statshidl"];
+        SlowIo slow_io = 92 [(module) = "statshidl"];
+        BatteryCausedShutdown battery_caused_shutdown = 93 [(module) = "statshidl"];
         PhoneServiceStateChanged phone_service_state_changed = 94 [(module) = "framework"];
         PhoneStateChanged phone_state_changed = 95 [(module) = "framework"];
         UserRestrictionChanged user_restriction_changed = 96;
@@ -302,7 +302,7 @@ message Atom {
         LowStorageStateChanged low_storage_state_changed = 130 [(module) = "framework"];
         GnssNfwNotificationReported gnss_nfw_notification_reported = 131 [(module) = "framework"];
         GnssConfigurationReported gnss_configuration_reported = 132 [(module) = "framework"];
-        UsbPortOverheatEvent usb_port_overheat_event_reported = 133;
+        UsbPortOverheatEvent usb_port_overheat_event_reported = 133 [(module) = "statshidl"];
         NfcErrorOccurred nfc_error_occurred = 134 [(module) = "nfc"];
         NfcStateChanged nfc_state_changed = 135 [(module) = "nfc"];
         NfcBeamOccurred nfc_beam_occurred = 136 [(module) = "nfc"];
@@ -316,7 +316,7 @@ message Atom {
         AttentionManagerServiceResultReported attention_manager_service_result_reported =
                 143 [(module) = "framework"];
         AdbConnectionChanged adb_connection_changed = 144 [(module) = "framework"];
-        SpeechDspStatReported speech_dsp_stat_reported = 145;
+        SpeechDspStatReported speech_dsp_stat_reported = 145 [(module) = "statshidl"];
         UsbContaminantReported usb_contaminant_reported = 146 [(module) = "framework"];
         WatchdogRollbackOccurred watchdog_rollback_occurred =
                 147 [(module) = "framework", (module) = "crashrecovery", (module) = "statsd"];
@@ -1365,13 +1365,23 @@ message Atom {
     extensions 1036; // NfcExitFrameTableChanged nfc_exit_frame_table_changed
     extensions 1037; // IntentRedirectBlocked intent_redirect_blocked
     extensions 1038; // NfcAutoTransactReported nfc_auto_transact_reported
+    extensions 1039; // AndroidGraphicsBitmapAllocated android_graphics_bitmap_allocated
+    extensions 1040; // AdvancedProtectionStateChanged advanced_protection_state_changed
+    extensions 1041; // AdvancedProtectionSupportDialogDisplayed advanced_protection_support_dialog_displayed
+    extensions 1042; // ExtraIntentKeysCollectedOnServer extra_intent_keys_collected_on_server
+    extensions 1043; // PhotopickerAppMediaCapabilitiesReported photopicker_app_media_capabilities_reported
+    extensions 1044; // PhotopickerVideoTranscodingDetailsLogged photopicker_video_transcoding_details_logged
+    extensions 1045; // BindServiceLockedWithBalFlagsReported bind_service_locked_with_bal_flags_reported
+    extensions 1046; // AdservicesMeasurementBackgroundJobInfo adservices_measurement_background_job_info
+    extensions 1047; // AppSearchVmPayloadStatsReported app_search_vm_payload_stats_reported
+    extensions 1048; // ClipboardGetEventReported clipboard_get_event_reported
     extensions 9999; // Atom9999 atom_9999
 
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
 
     // Pulled events will start at field 10000.
-    // Next: 10235
+    // Next: 10237
     oneof pulled {
         WifiBytesTransfer wifi_bytes_transfer = 10000 [(module) = "framework"];
         WifiBytesTransferByFgBg wifi_bytes_transfer_by_fg_bg = 10001 [(module) = "framework"];
@@ -1644,6 +1654,7 @@ message Atom {
     extensions 10233; // ZramBdStatMmd zram_bd_stat_mmd
     extensions 10234; // WidgetMemoryStats
     extensions 10235; // TelecomEventStats telecom_event_stats
+    extensions 10236; // AdvancedProtectionStateInfo advanced_protection_state_info
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -13573,6 +13584,8 @@ message RebootEscrowRebootReported {
 
 /**
  * Logs stats for AppSearch function calls
+ *
+ * Next tag: 13
  */
 message AppSearchCallStatsReported {
     // The sampling interval for this specific type of stats
@@ -13616,10 +13629,16 @@ message AppSearchCallStatsReported {
 
     // Number of actual API calls reported in this atom.
     optional int32 num_reported_calls = 11;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 12;
 }
 
 /**
  * Logs detailed stats for putting a single document in AppSearch
+ *
+ * Next tag: 17
  */
 message AppSearchPutDocumentStatsReported {
     // The sampling interval for this specific type of stats
@@ -13673,10 +13692,16 @@ message AppSearchPutDocumentStatsReported {
 
     // Whether the max number of tokens exceeded.
     optional bool native_exceeded_max_num_tokens = 15;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 16;
 }
 
 /**
  * Logs detailed stats for AppSearch Initialize
+ *
+ * Next tag: 22
  */
 message AppSearchInitializeStatsReported {
     // The sampling interval for this specific type of stats
@@ -13749,12 +13774,16 @@ message AppSearchInitializeStatsReported {
     // Needs to be sync with AppSearchResult#ResultCode in
     // frameworks/base/apex/appsearch/framework/java/android/app/appsearch/AppSearchResult.java
     optional int32 reset_status_code = 20;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 21;
 }
 
 /**
  * Logs detailed stats for querying in AppSearch
  *
- * Next tag: 34
+ * Next tag: 35
  */
 message AppSearchQueryStatsReported {
     // The sampling interval for this specific type of stats
@@ -13872,10 +13901,16 @@ message AppSearchQueryStatsReported {
 
     //  The Hash of the tag to indicate the query source of this search
     optional int32 query_source_log_tag = 33;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 34;
 }
 
 /**
  * Logs detailed stats for remove in AppSearch
+ *
+ * Next tag: 10
  */
 message AppSearchRemoveStatsReported {
     // The sampling interval for this specific type of stats
@@ -13911,6 +13946,10 @@ message AppSearchRemoveStatsReported {
 
     // Number of documents deleted by this call.
     optional int32 native_num_documents_deleted = 9;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 10;
 }
 
 /**
@@ -13919,7 +13958,7 @@ message AppSearchRemoveStatsReported {
  * stats pushed from:
  *   frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/AppSearchManagerService.java
  *
- * Next tag: 14
+ * Next tag: 15
  */
 message AppSearchOptimizeStatsReported {
     // The sampling interval for this specific type of stats
@@ -13966,6 +14005,10 @@ message AppSearchOptimizeStatsReported {
 
     // The amount of time in millis since the last optimization ran.
     optional int64 native_time_since_last_optimize_millis = 13;
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 14;
 }
 
 // Reports information in external/icing/proto/icing/proto/storage.proto#DocumentStorageInfoProto
@@ -14082,7 +14125,7 @@ message AppSearchIndexStorageInfo {
  * Pulled from:
  *   frameworks/base/apex/appsearch/service/java/com/android/server/appsearch/AppSearchManagerService.java
  *
- * Next tag: 6
+ * Next tag: 7
  */
 message AppSearchStorageInfo {
     // The associated user (for multi-user feature). Defined in android/os/UserHandle.java
@@ -14105,6 +14148,10 @@ message AppSearchStorageInfo {
     // Storage information of the index.
     optional AppSearchIndexStorageInfo index_storage_info = 5
         [(android.os.statsd.log_mode) = MODE_BYTES];
+
+    // The bitmask for all enabled features on this device. Must be one or a combination of the
+    // types AppSearchEnabledFeatures.
+    optional int64 enabled_features = 6;
 }
 
 
@@ -15786,7 +15833,6 @@ message VoiceCallSession {
 
     // The call state on call setup
     optional android.telephony.CallState call_state_on_setup = 45;
-
 }
 
 /**
@@ -15880,7 +15926,13 @@ message CellularServiceState {
 
     // Whether the device is using non-terrestrial networks.
     optional bool is_ntn = 16;
-}
+
+    // Whether the call is over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 17;
+
+    // Whether the subscription is an opportunistic (can change CBRS network when available).
+    optional bool is_opportunistic = 18;
+ }
 
 /**
  * Pulls the number of times cellular data service state switches.
@@ -15911,6 +15963,9 @@ message CellularDataServiceSwitch {
 
     // Number of switches from rat_from to rat_to.
     optional int32 switch_count = 6;
+
+    // // Whether the subscription is an opportunistic (can change CBRS network when available).
+    optional bool is_opportunistic = 7;
 }
 
 /**
@@ -16095,6 +16150,9 @@ message IncomingSms {
 
     // Whether the message is an emergency or not.
     optional bool is_emergency = 18;
+
+    // Whether the message was received over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 19;
 }
 
 /**
@@ -16184,6 +16242,9 @@ message OutgoingSms {
 
     // Whether the message is an MT SMS polling.
     optional bool is_mt_sms_polling = 21;
+
+    // Whether the message was sent over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 22;
 }
 
 /**
@@ -16370,6 +16431,9 @@ message DataCallSession {
 
     // Determines if current data call was over provisioning profile or not
     optional bool is_provisioning_profile = 26;
+
+    // Whether the call is over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 27;
 }
 
 /**
@@ -22902,7 +22966,7 @@ message CdmAssociationAction {
         DEVICE_PROFILE_COMPUTER = 4;
         DEVICE_PROFILE_GLASSES = 5;
         DEVICE_PROFILE_NEARBY_DEVICE_STREAMING = 6;
-        DEVICE_PROFILE_SENSOR_DEVICE_STREAMING = 7;
+        DEVICE_PROFILE_VIRTUAL_DEVICE = 7;
         DEVICE_PROFILE_WEARABLE_SENSING = 8;
     }
 
@@ -23437,6 +23501,9 @@ message IncomingMms {
 
     // Whether the MMS was received over non-terrestrial networks.
     optional bool is_ntn = 13;
+
+    // Whether the MMS was received over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 14;
 }
 
 /**
@@ -23493,6 +23560,9 @@ message OutgoingMms {
 
     // Whether the MMS was sent over non-terrestrial networks.
     optional bool is_ntn = 14;
+
+    // Whether the MMS was sent over Carrier Roaming NB-Iot NTN network.
+    optional bool is_nb_iot_ntn = 15;
 }
 
 message PrivacySignalNotificationInteraction {

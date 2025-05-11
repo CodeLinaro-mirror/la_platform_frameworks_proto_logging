@@ -1413,6 +1413,7 @@ message Atom {
     extensions 1082; // AppMediaCodecUsageReported app_media_codec_usage_reported
     extensions 1083; // AudioProxyConnectionStateChange audio_proxy_connection_state_changed
     extensions 1084; // ChannelSoundingRequesterSessionReported channel_sounding_requester_session_reported
+    extensions 1085; // RawBatteryGaugeStatsReported raw_battery_gauge_stats_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1700,6 +1701,8 @@ message Atom {
     extensions 10239; // AndroidHardwareHealthStorage android_hardware_health_storage
     extensions 10240; // ZramIoStatMmd zram_io_stat_mmd
     extensions 10241; // Reserved for b/397963390
+    extensions 10242; // CallSequencingStats call_sequencing_stats
+    extensions 10243; // CallSequencingOperationStats call_sequencing_operation_stats
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.
@@ -9463,7 +9466,12 @@ message PackageNotificationPreferences {
     // Which types of bundles (groupings by category) are allowed for this package. Bundle types are
     // a limited set, so this repeated field will never be larger than the total number of bundle
     // types.
-    repeated android.stats.notification.BundleTypes allowed_bundle_types = 8;
+    // DEPRECATED: bundles did not launch with app-specific bundle type permissions, so whether
+    // the adjustment is denied overall is stored instead in denied_adjustments.
+    repeated android.stats.notification.BundleTypes allowed_bundle_types = 8 [deprecated = true];
+    // A list of the types of adjustments (such as notification classification or summarization)
+    // that the user has disabled for this specific package.
+    repeated android.stats.notification.AdjustmentKey denied_adjustments = 9;
 }
 
 /**

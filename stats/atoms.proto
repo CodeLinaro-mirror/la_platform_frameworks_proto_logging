@@ -1473,6 +1473,7 @@ message Atom {
     extensions 1140; // HealthConnectLatencyStats health_connect_latency_stats
     extensions 1141; // AdvancedProtectionUsbNotificationDisplayed advanced_protection_usb_notification_displayed
     extensions 1142; // MediaRoutingSessionTransferReported media_routing_session_transfer_reported
+    extensions 1143; // CertificateBlocklistBlockReported certificate_blocklist_block_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -8175,14 +8176,23 @@ message UIInteractionFrameInfoReported {
     // Number of frames rendered during the interaction.
     optional int64 total_frames = 2;
 
+    // Total animation time for the interaction.
+    optional int64 total_animation_time_nanos = 10;
+
     // Number of frames that were skipped in rendering during the interaction.
     optional int64 missed_frames = 3;
 
     // Number of frames that were missed in Surface Flinger during the interaction.
     optional int64 sf_missed_frames = 5;
 
+    // Weighted number of janks in Surface Flinger during the interaction.
+    optional float sf_weighted_jank = 11;
+
     // Number of frames that were missed in the app during the interaction.
     optional int64 app_missed_frames = 6;
+
+    // Weighted number of janks in the app during the interaction.
+    optional float app_weighted_jank = 12;
 
     // Maximum time it took to render a single frame during the interaction.
     optional int64 max_frame_time_nanos = 4;
@@ -17281,6 +17291,8 @@ message SharesheetStarted {
     optional int32 num_provided_custom_actions = 10;
     // True if the calling app has provided an action for share modification.
     optional bool modify_share_action_provided = 11;
+    // True if the Chooser was launched in the interactive mode.
+    optional bool is_interactive_mode = 12;
 }
 
 /**
@@ -24194,6 +24206,9 @@ message DisplayBrightnessChanged {
 
     // Whether low power mode is enabled.
     optional bool low_power_mode_enabled= 25;
+
+    // A categorized ambient light value, designed for scenarios needing discrete light levels (e.g., display adjustments).
+    optional android.display.LuxBucketEnum lux_bucket = 26;
 }
 
 // Logs daily ambient brightness stats.

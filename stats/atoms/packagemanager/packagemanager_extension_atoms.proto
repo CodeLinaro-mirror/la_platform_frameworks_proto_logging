@@ -241,12 +241,18 @@ message PackageInstallerSessionReported {
 
     // --- ADI result section ---
 
-    // Reason by ADI was bypassed.
-    enum DeveloperVerificationBypassedReason {
-        BYPASSED_REASON_UNSPECIFIED = 0;
-        BYPASSED_REASON_ADB = 1;
-    }
-    optional DeveloperVerificationBypassedReason adi_bypassed_reason = 36;
+    // Reason why ADI verification was bypassed.
+    // This corresponds to the reason code integer passed from the ADI module to the system,
+    // using the DeveloperVerificationSession#reportVerificationBypassed(int) method.
+    // Some predefined values are:
+    //  0: The verification was bypassed due to unspecified reason.
+    //  1: The verification was bypassed because the installation was initialized
+    //     from ADB.
+    //  2: The verification was bypassed because it could not be performed due to
+    //     emergency.
+    //  3: The verification was bypassed because the installation was done in a
+    //     testing environment.
+    optional int32 adi_bypassed_reason = 36;
     // Whether a timeout extension has been requested by the verifier.
     optional bool adi_timeout_extension_requested = 37;
     // Whether the verification session has extension params.
@@ -319,7 +325,7 @@ message PackageInstallerSessionReported {
     // The duration between the last onVerificationRetry is called till when a response is received from the verifier (or timeout). -1 if unapplicable.
     optional int64 adi_verification_retry_duration_millis = 53;
     // The duration between then the binding is first started and when the verifier is connected.
-    optional int64 adb_verification_connection_millis = 54;
+    optional int64 adi_verification_connection_millis = 54;
 
     // Whether the user has responded in the user confirmation dialog.
     optional bool user_response_received = 55;

@@ -641,7 +641,7 @@ message Atom {
             [(module) = "framework"];
         AlarmBatchDelivered alarm_batch_delivered = 367 [(module) = "framework"];
         AlarmScheduled alarm_scheduled = 368 [(module) = "framework"];
-        CarWatchdogIoOveruseStatsReported car_watchdog_io_overuse_stats_reported = 369 [(module) = "car"];
+        CarWatchdogIoOveruseStatsReported car_watchdog_io_overuse_stats_reported = 369 [(module) = "car", (module) = "framework"];
         UserLevelHibernationStateChanged user_level_hibernation_state_changed = 370 [(module) = "framework"];
         AppSearchInitializeStatsReported app_search_initialize_stats_reported = 371 [(module) = "appsearch"];
         AppSearchQueryStatsReported app_search_query_stats_reported = 372 [(module) = "appsearch"];
@@ -1475,6 +1475,13 @@ message Atom {
     extensions 1142; // MediaRoutingSessionTransferReported media_routing_session_transfer_reported
     extensions 1143; // CertificateBlocklistBlockReported certificate_blocklist_block_reported
     extensions 1144; // WsVisibleTileOutdated ws_visible_tile_outdated
+    extensions 1145; // CaptivePortalLoginReported captive_portal_login_reported
+    extensions 1146; // BluetoothOppLauncherCreated bluetooth_opp_launcher_created
+    extensions 1147; // BluetoothOppShareStatusCompleteReported bluetooth_opp_share_status_complete_reported
+    extensions 1148; // WifiQosPoliciesFromAccessPointRequested wifi_qos_policies_from_access_point_requested
+    extensions 1149; // DisplayEventCallbackOccurred display_event_callback_occurred
+    extensions 1150; // FsckFailedReported fsck_failed_reported
+    extensions 1151; // CgroupMemoryBreachReported cgroup_memory_breach_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1637,8 +1644,8 @@ message Atom {
                 (truncate_timestamp) = true];
         MediaCapabilities media_capabilities = 10130 [(module) = "framework"];
         CarWatchdogSystemIoUsageSummary car_watchdog_system_io_usage_summary =
-            10131 [(module) = "car"];
-        CarWatchdogUidIoUsageSummary car_watchdog_uid_io_usage_summary = 10132 [(module) = "car"];
+            10131 [(module) = "car", (module) = "framework"];
+        CarWatchdogUidIoUsageSummary car_watchdog_uid_io_usage_summary = 10132 [(module) = "car", (module) = "framework"];
         ImsRegistrationFeatureTagStats ims_registration_feature_tag_stats =
                 10133 [(module) = "telephony"];
         RcsClientProvisioningStats rcs_client_provisioning_stats =
@@ -1768,6 +1775,7 @@ message Atom {
     extensions 10245; // BatteryLife battery_life
     extensions 10246; // FullBatteryDesignCapacity full_battery_design_capacity
     extensions 10247; // SatisfiedByLocalNetworkRequests satisfied_by_local_network_requests
+    extensions 10248; // Keystore2KeysPerUid keystore2_keys_per_uid
     extensions 99999; // Atom99999 atom_99999
 
     // DO NOT USE field numbers above 100,000 in AOSP.

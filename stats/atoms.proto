@@ -1495,6 +1495,10 @@ message Atom {
     extensions 1162; // DisplayOffloadTransitionReported display_offload_transition_reported
     extensions 1163; // DisplayOffloadCycleStats display_offload_cycle_stats
     extensions 1164; // DisplayOffloadSessionStats display_offload_session_stats
+    extensions 1165; // HealthConnectDataGranularityStats health_connect_data_granularity_stats
+    extensions 1166; // SoftApInfoChanged soft_ap_info_changed
+    extensions 1167; // HealthConnectNativeTrackingStatsReported health_connect_native_tracking_stats_reported
+    extensions 1168; // RouteListingPreferenceSuggestionApiCalled route_listing_preference_suggestion_api_called
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -4381,6 +4385,10 @@ message BluetoothQualityReportReported {
     // Buffer underflow count (in byte) since last event
     // Original type: uint32_t
     optional int64 buffer_underflow_bytes = 19;
+    // Identifier for the remote device/metric id
+    // Default: 0 if the device's metric id is unknown.
+    // Original type: uint32_t
+    optional int32 metric_id = 20;
 }
 
 /**
@@ -17429,6 +17437,8 @@ message SharesheetStarted {
     optional bool modify_share_action_provided = 11;
     // True if the Chooser was launched in the interactive mode.
     optional bool is_interactive_mode = 12;
+    // True if the text toggle is shown (go/screenshot-app-metadata).
+    optional bool is_text_toggle_shown = 13;
 }
 
 /**
@@ -17449,6 +17459,8 @@ message RankingSelected {
     optional int32 position_picked = 4;
     // Whether the selected target is pinned.
     optional bool is_pinned = 5;
+    // Whether extra text was included when sharing file/image.
+    optional bool included_extra_text_when_sharing_file = 6;
 }
 
 /**

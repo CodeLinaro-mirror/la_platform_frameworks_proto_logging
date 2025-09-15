@@ -26,11 +26,13 @@ option java_multiple_files = true;
 
 extend Atom {
   // Pushed Atom
-  optional MicroXRDeviceBootCompleteReported
-      microxr_device_boot_complete_reported = 901 [(module) = "microxr"];
+  optional MicroXrDeviceBootCompleteReported
+      micro_xr_device_boot_complete_reported = 901 [(module) = "microxr"];
   optional MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed = 1182
       [(module) = "microxr"];
-  optional MicroXRMcuCrashOccurred microxr_mcu_crash_occurred = 1183
+  optional MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred = 1183
+      [(module) = "microxr"];
+  optional MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected = 1188
       [(module) = "microxr"];
 }
 
@@ -40,7 +42,7 @@ extend Atom {
  * Logged from:
  *  microxr-system-ui/src/com/android/microxr/systemui/BootNotifier.java
  */
-message MicroXRDeviceBootCompleteReported {
+message MicroXrDeviceBootCompleteReported {
   // Device ready elapsed time in milliseconds.
   // Logged from microxr-system-ui.
   optional int64 device_ready_time_millis = 1;
@@ -69,5 +71,27 @@ message MicroXrDonDoffStateChanged {
 /*
  *  Logs when MCU crashes.
  */
-message MicroXRMcuCrashOccurred {
+message MicroXrMcuCrashOccurred {
+}
+
+/*
+ *  Logs when a sound trigger (hotword) is detected by a local 1st
+ *  stage activation.
+ */
+message MicroXrSoundTriggerDetected {
+
+  enum ValidationType {
+    VALIDATION_TYPE_UNSPECIFIED = 0;
+    VALIDATION_TYPE_LOCAL = 1;
+    VALIDATION_TYPE_REMOTE = 2;
+  }
+
+  enum ValidationStatus {
+    VALIDATION_STATUS_UNSPECIFIED = 0;
+    VALIDATION_STATUS_ACCEPTED = 1;
+    VALIDATION_STATUS_REJECTED = 2;
+  }
+
+  optional ValidationType validation_type = 1;
+  optional ValidationStatus validation_status = 2;
 }

@@ -1519,11 +1519,16 @@ message Atom {
     extensions 1185; // DisabledLauncherActivityUidsReported disabled_launcher_activity_uids_reported
     extensions 1186; // BindServiceLockedWithBalFlagsUidsReported bind_service_locked_with_bal_flags_uids_reported
     extensions 1187; // CellbroadcastUxReported cellbroadcast_ux_reported
-    extensions 1188; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
-    extensions 1189; // MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed
+    reserved 1188; // Moved atom to Generic VendorAtoms
+    reserved 1189; // Moved atom to Generic VendorAtoms
     extensions 1190; // AndroidGraphicsBitmapScaled android_graphics_bitmap_scaled
     extensions 1191; // CoreNetworkingCriticalDurationEventOccurred core_networking_critical_duration_event_occurred
     extensions 1192; // SecureLockDeviceStateChanged secure_lock_device_state_changed
+    extensions 1193; // AdvancedProtectionUsbEventReported advanced_protection_usb_event_reported
+    extensions 1194; // WifiPowerStatsReported wifi_power_stats_reported
+    extensions 1195; // MediaCodecResourceTracked media_codec_resource_tracked
+    extensions 1196; // MicroXrPhotoCaptured micro_xr_photo_captured
+    extensions 1197; // MicroXrVideoCaptured micro_xr_video_captured
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1533,6 +1538,8 @@ message Atom {
     // Start pushed generic vendor extension atoms.
     // ID Range: 300,000 - 349,999 {{{
     extensions 300000; // MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred
+    extensions 300001; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
+    extensions 300002; // MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed
 
     extensions 349999; // TestGenericVendorAtomReported test_generic_vendor_atom_reported
 
@@ -1602,7 +1609,7 @@ message Atom {
         FaceSettings face_settings = 10058 [(module) = "framework"];
         CoolingDevice cooling_device = 10059 [(module) = "framework"];
         AppOps app_ops = 10060 [(module) = "framework"];
-        ProcessSystemIonHeapSize process_system_ion_heap_size = 10061 [(module) = "framework"];
+        ProcessSystemIonHeapSize process_system_ion_heap_size = 10061 [(module) = "framework", deprecated = true];
         SurfaceflingerStatsGlobalInfo surfaceflinger_stats_global_info =
                 10062 [(module) = "surfaceflinger"];
         SurfaceflingerStatsLayerInfo surfaceflinger_stats_layer_info =
@@ -1614,7 +1621,7 @@ message Atom {
                 10067 [(module) = "framework"];
         GraphicsStats graphics_stats = 10068 [(module) = "hwui"];
         RuntimeAppOpAccess runtime_app_op_access = 10069 [(module) = "framework"];
-        IonHeapSize ion_heap_size = 10070 [(module) = "framework"];
+        IonHeapSize ion_heap_size = 10070 [(module) = "framework", deprecated = true];
         PackageNotificationPreferences package_notification_preferences =
                 10071 [(module) = "framework"];
         PackageNotificationChannelPreferences package_notification_channel_preferences =
@@ -2328,6 +2335,8 @@ message WifiConnectionResultReported {
     optional int64 l3_connecting_duration_ms = 22;
     // The disconnect reason of previous session
     optional WifiDisconnectReported.FailureCode last_disconnect_reason = 23;
+    // The first 3 octets of the AP bssid
+    optional string vendor_oui = 24;
 }
 
 /**
@@ -7887,6 +7896,19 @@ message BootTimeEventElapsedTime {
         UNKNOWN = 0;
         // Time when init starts 1st stage. Logged from bootstat.
         ANDROID_INIT_STAGE_1 = 1;
+        // Times when the init starts each boot stage.
+        // Logged from bootstat by ro.boottime.event.*
+        ANDROID_INIT_ON_EARLY_INIT   = 23;
+        ANDROID_INIT_ON_INIT         = 24;
+        ANDROID_INIT_ON_LATE_INIT    = 25;
+        ANDROID_INIT_ON_EARLY_FS     = 26;
+        ANDROID_INIT_ON_FS           = 27;
+        ANDROID_INIT_ON_POST_FS      = 28;
+        ANDROID_INIT_ON_LATE_FS      = 29;
+        ANDROID_INIT_ON_POST_FS_DATA = 30;
+        ANDROID_INIT_ON_ZYGOTE_START = 31;
+        ANDROID_INIT_ON_EARLY_BOOT   = 32;
+        ANDROID_INIT_ON_BOOT         = 33;
         // Time when sys.boot_completed prop is set.
         // Logged from bootstat.
         BOOT_COMPLETE = 2;
@@ -12584,22 +12606,32 @@ message SystemIonHeapSize {
 }
 
 /*
+ * Deprecated in 26Q1.
+ *
  * Logs the total size of the ion heap.
  *
  * Pulled from StatsCompanionService.
  */
 message IonHeapSize {
+    // Deprecated due to end of ION support.
+    option deprecated = true;
+
     // Total size of all ion heaps in kilobytes.
     // Read from: /sys/kernel/ion/total_heaps_kb.
     optional int32 total_size_kb = 1;
 }
 
 /*
+ * Deprecated in 26Q1.
+ *
  * Logs the per-process size of the system ion heap.
  *
  * Pulled from StatsCompanionService.
  */
 message ProcessSystemIonHeapSize {
+    // Deprecated due to end of ION support.
+    option deprecated = true;
+
     // The uid if available. -1 means not available.
     optional int32 uid = 1 [(is_uid) = true];
 
@@ -16356,6 +16388,8 @@ message AppFreezeChanged {
     }
 
     optional UnfreezeReason unfreeze_reason_v2 = 6;
+
+    optional int32 uid = 7 [(is_uid) = true];
 }
 
 /**

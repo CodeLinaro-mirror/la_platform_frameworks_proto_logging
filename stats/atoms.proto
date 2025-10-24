@@ -1234,7 +1234,7 @@ message Atom {
     extensions 898; // SearchDataExtractionDetailsReported search_data_extraction_details_reported
     extensions 899; // EmbeddedPhotopickerInfoReported embedded_photopicker_info_reported
     extensions 900; // CameraFeatureCombinationQueryEvent camera_feature_combination_query_event
-    extensions 901; // MicroXRDeviceBootCompleteReported microxr_device_boot_complete_reported
+    extensions 901; // MicroXrDeviceBootCompleteReported micro_xr_device_boot_complete_reported
     extensions 902; // AdServicesCobaltLoggerEventReported ad_services_cobalt_logger_event_reported
     extensions 903; // AdServicesCobaltPeriodicJobEventReported ad_services_cobalt_periodic_job_event_reported
     extensions 904; // A2dpSessionReported a2dp_session_reported
@@ -1504,6 +1504,20 @@ message Atom {
     extensions 1172; // SensitiveAppLockEventReported sensitive_app_lock_event_reported
     extensions 1173; // CustomVibrationPatternReported custom_vibration_pattern_reported
     extensions 1174; // DisplayInfoChanged display_info_changed
+    extensions 1175; // WidgetInteractionEvent widget_interaction_event
+    extensions 1176; // VcnGatewayConnectionStateChanged vcn_gateway_connection_state_changed
+    extensions 1177; // VcnNetworkStateChanged vcn_network_state_changed
+    extensions 1178; // VcnUnderlyingNetworksStateChanged vcn_underlying_networks_state_changed
+    extensions 1179; // RuntimeUnsafeDclReported runtime_unsafe_dcl_reported
+    extensions 1180; // DeviceSuggestionsInteractionReported device_suggestions_interaction_reported
+    extensions 1181; // CarDataSubscriptionEventReported car_data_subscription_event_reported
+    extensions 1182; // MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed
+    extensions 1183; // MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred
+    extensions 1184; // ExternalDisplaySettingsChanged external_display_settings_changed
+    extensions 1185; // DisabledLauncherActivityUidsReported disabled_launcher_activity_uids_reported
+    extensions 1186; // BindServiceLockedWithBalFlagsUidsReported bind_service_locked_with_bal_flags_uids_reported
+    extensions 1187; // CellbroadcastUxReported cellbroadcast_ux_reported
+    extensions 1188; // MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -17790,9 +17804,9 @@ message UserInfo {
  *     frameworks/base/services/core/java/com/android/server/pm/UserManagerService.java
  */
 message MultiUserInfo {
-    // Maximum users supported on the device
+    // Maximum regular switchable users supported on the device (switchable criterion since 2025).
     optional int32 max_supported_users = 1;
-    // Whether multi user setting is on.
+    // Whether multiple switchable users are supported.
     optional bool multi_user_setting_on = 2;
     // Whether device supports multiuser and owner have no restriction in adding users.
     optional bool supports_adding_full_users = 3;
@@ -23637,7 +23651,7 @@ message CdmAssociationAction {
         REMOVED = 2;
     }
 
-    enum DeviceProfile{
+    enum DeviceProfile {
         DEVICE_PROFILE_NULL = 0;
         DEVICE_PROFILE_WATCH = 1;
         DEVICE_PROFILE_APP_STREAMING = 2;
@@ -23647,6 +23661,7 @@ message CdmAssociationAction {
         DEVICE_PROFILE_NEARBY_DEVICE_STREAMING = 6;
         DEVICE_PROFILE_VIRTUAL_DEVICE = 7;
         DEVICE_PROFILE_WEARABLE_SENSING = 8;
+        DEVICE_PROFILE_FITNESS_TRACKER = 9;
     }
 
     // Action taken on the CDM association been created by companion apps.

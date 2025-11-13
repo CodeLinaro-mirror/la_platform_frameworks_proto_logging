@@ -1543,6 +1543,7 @@ message Atom {
     extensions 1209; // MediaAutolaunchDismissed media_autolaunch_dismissed
     extensions 1210; // MediaAutolaunchDailySettingStateReported media_autolaunch_daily_setting_state_reported
     extensions 1211; // UsbUserspaceAoaEnabled usb_userspace_aoa_enabled
+    extensions 1212; // WearWatchFaceContentOverlayEventReported wear_watch_face_content_overlay_event_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2357,6 +2358,8 @@ message WifiConnectionResultReported {
     optional WifiDisconnectReported.FailureCode last_disconnect_reason = 23;
     // The first 3 octets of the AP bssid
     optional string vendor_oui = 24;
+    // Last disconnection involved firmware alert, else 0
+    optional int32 last_firmware_alert_reason = 25;
 }
 
 /**

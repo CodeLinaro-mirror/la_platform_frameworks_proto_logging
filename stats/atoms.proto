@@ -1549,6 +1549,7 @@ message Atom {
     extensions 1215; // RangingPeerDisconnected ranging_peer_disconnected
     extensions 1216; // LoopbackUsageReported loopback_usage_reported
     extensions 1217; // AccessibilityRuntimePermissionGrantReported accessibility_runtime_permission_grant_reported
+    extensions 1218; // WearKeyguardLockStateChanged wear_keyguard_lock_state_changed
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -16831,6 +16832,8 @@ message TelephonyNetworkRequestsV2 {
         SATELLITE_EIMS_RESTRICTED = 9;
         //Satellite supl restricted capability was requested.
         SATELLITE_SUPL_RESTRICTED =10;
+        // UfcSlicing capability(OTT Slicing) was requested
+        PRIORITIZE_UNIFIFED_COMMUNICATIONS =11;
     }
     // Carrier ID of the SIM card.
     // See https://source.android.com/devices/tech/config/carrierid.
@@ -17202,6 +17205,9 @@ message DataCallSession {
 
     // Whether the call is over Carrier Roaming NB-Iot NTN network.
     optional bool is_nb_iot_ntn = 27;
+
+    // Determine the slice capability of data network
+    optional int32 slice_capability = 28;
 }
 
 /**

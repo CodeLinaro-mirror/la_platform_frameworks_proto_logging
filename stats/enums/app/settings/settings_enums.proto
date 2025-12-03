@@ -22,7 +22,7 @@ option java_multiple_files = true;
 /**
  * The action performed in this event
  */
-// Next ID: 2116
+// Next ID: 2122
 enum Action {
 
     // Reserved for biometrics
@@ -2625,12 +2625,43 @@ enum Action {
     //                                      > Add recovery email
     // CATEGORY: SETTINGS
     ACTION_SUPERVISION_ADD_RECOVERY_POST_SETUP_SUCCESS = 2115;
+
+    // ACTION: Settings -> System -> Reset Options -> Erase emoney services
+    // CATEGORY: SETTINGS
+    ACTION_ERASE_EMONEY_SERVICES = 2116;
+
+    // Custom tag to log the result of erasing emoney services
+    // CATEGORY: SETTINGS
+    ACTION_ERASE_EMONEY_SERVICES_RESULT = 2117;
+
+    // ACTION: Transit onboarding
+    // Tracks whether Maps background location is already enabled when the user
+    // starts the onboarding flow.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_BACKGROUND_LOCATION_INITIAL_ON = 2118;
+
+    // ACTION: Transit onboarding
+    // Tracks whether the location history is already enabled when the user
+    // starts the onboarding flow.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_LOCATION_HISTORY_INITIAL_ON = 2119;
+
+    // ACTION: Transit onboarding
+    // Tracks whether the Transit mode is already setup when the user starts
+    // the onboarding flow.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_TRANSIT_INITIAL_SETUP = 2120;
+
+    // ACTION: Transit onboarding
+    // Tracks the count of DNS error retries.
+    // CATEGORY: SETTINGS
+    ACTION_TRANSIT_ONBOARDING_DNS_ERROR_RETRY = 2121;
 }
 
 /**
  * Id for Settings pages. Each page must have its own unique Id.
  */
-// Next ID: 2188
+// Next ID: 2189
 enum PageId {
     reserved 2123 to 2130, 2185;
 
@@ -6150,6 +6181,11 @@ enum PageId {
     // OPEN: Settings > Network & internet > Airplane mode
     // CATEGORY: SETTINGS
     AIRPLANE_MODE_SETTINGS = 2184;
+
+    // OPEN: Settings > System > Multi user > User > Delete user
+    // OPEN: Settings > System > Multi user > User > Make this user an admin (off)
+    // CATEGORY: SETTINGS
+    DIALOG_CANNOT_REMOVE_LAST_ADMIN_USER = 2188;
 }
 
 // Battery Saver schedule types.

@@ -78,6 +78,9 @@ extend Atom {
   optional WsVisibleTileOutdated ws_visible_tile_outdated = 1144
       [(module) = "wearservices"];
 
+  optional WsBlockingAppUpdateNotificationShownStatusReported ws_blocking_app_update_notification_shown_status_reported = 1228
+      [(module) = "wearservices"];
+
   // Pulled Atom
   optional WsStandaloneModeSnapshot ws_standalone_mode_snapshot = 10197
       [(module) = "wearservices"];
@@ -92,6 +95,9 @@ extend Atom {
       [(module) = "wearservices"];
 
   optional WsCompanionMetadataSnapshot ws_companion_metadata_snapshot = 10254
+      [(module) = "wearservices"];
+
+  optional WsPhoneMetadataSnapshot ws_phone_metadata_snapshot = 10261
       [(module) = "wearservices"];
 }
 
@@ -511,3 +517,39 @@ message WsCompanionMetadataSnapshot {
   // The package name of the Companion App that is running on the phone.
   optional string companion_app_package_name = 3;
 }
+
+/**
+ * Snapshot for the phone state.
+ *
+ * Logged from:
+ * vendor/google_clockwork_partners/packages/WearServices/src/com/google/wear/services/companion/telemetry/CompanionMetadataPulledAtomsRegistry.java
+ */
+message WsPhoneMetadataSnapshot {
+  // The model of the phone.
+  optional string model = 1;
+
+  // The build fingerprint of the phone, containing the device, product, brand
+  // and build ID.
+  optional string build_fingerprint = 2;
+
+  // The SDK version of the phone (Android version).
+  optional int64 sdk_version = 3;
+}
+
+
+/**
+ * Atom to log the result of showing the notification to the user in case of
+ * manual app updates during OOBE flow's blocking app updates stage.
+ *
+ * Logged from:
+ *   vendor/google_clockwork_partners/packages/WearServices/src/com/google/wear/services/setup/BlockingAppUpdateNotificationReceiver.java
+ */
+message WsBlockingAppUpdateNotificationShownStatusReported {
+  // Depicts the status of the notification shown to the user.
+  optional android.app.wearservices.BlockingAppUpdateNotificationShownStatus status = 1;
+
+  // Depicts the failure reason in case the notification is not shown.
+  // Only set when status is NOTIFICATION_NOT_SHOWN.
+  optional android.app.wearservices.BlockingAppUpdateNotificationFailureReason failure_reason = 2;
+}
+

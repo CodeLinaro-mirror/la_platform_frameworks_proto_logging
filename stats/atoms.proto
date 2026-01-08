@@ -1583,6 +1583,11 @@ message Atom {
     extensions 1249; // WsNotificationSubscriptionLatencyReported ws_notification_subscription_latency_reported
     extensions 1250; // WebappTwaInstallerAppInstalled webapp_twa_installer_app_installed
     extensions 1251; // WebappUsageReported webapp_usage_reported
+    extensions 1252; // CarrierPrivilegesReported carrier_privileges_reported
+    extensions 1253; // AutomaticTimeZoneChangeRevertedByUser
+    extensions 1254; // TimeZoneDetectionDiscrepancy
+    extensions 1255; // TimeZoneTransition
+    extensions 1256; // MemcgMemoryProcessKillEvent memcg_memory_process_kill_event
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2525,6 +2530,8 @@ message WifiDisconnectReported {
         DISCONNECT_NETWORK_WIFI7_TOGGLED = 10025;
         // Firmware alert triggered recently for this network
         DISCONNECT_FIRMWARE_ALERT = 10026;
+        // Pre-evaluation failed for this network
+        DISCONNECT_PRE_EVALUATION_FAIL = 10027;
     }
 
     // How long the session lasted from successful connection to disconnect.
@@ -4946,6 +4953,21 @@ message LeAudioConnectionSessionReported {
     repeated int64 streaming_session_duration_nanos = 11;
     // Streaming context type of each steaming session
     repeated android.bluetooth.leaudio.ContextType streaming_context_type = 12;
+
+    // Codec format of each streaming session
+    repeated int32 codec_format = 13;
+    // Vendor company id of each streaming session
+    repeated int32 vendor_company_id = 14;
+    // Vendor codec id of each streaming session
+    repeated int32 vendor_codec_id = 15;
+    // Sink sampling frequency in hz of each streaming session
+    repeated int32 sink_sampling_frequency_hz = 16;
+    // Source sampling frequency in hz of each streaming session
+    repeated int32 source_sampling_frequency_hz = 17;
+    // Whether DSA is used in each streaming session
+    repeated bool is_dsa_active = 18;
+    // Whether GMAP is used in each streaming session
+    repeated bool is_gmap_active = 19;
 }
 
 /**
@@ -6381,6 +6403,16 @@ message ForegroundServiceStateChanged {
 
     // Whether setFgsRestrictionLocked() was called in Service.startForeground().
     optional bool fgs_restriction_recalculated = 37;
+
+    // Enum representing the state of POST_NOTIFICATIONS permission
+    enum FgsNotificationPermissionState {
+        FGS_NOTIFICATION_PERMISSION_UNKNOWN = 0;
+        FGS_NOTIFICATION_PERMISSION_NOT_DECLARED = 1;
+        FGS_NOTIFICATION_PERMISSION_DECLARED_BUT_DENIED = 2;
+        FGS_NOTIFICATION_PERMISSION_DECLARED_AND_GRANTED = 3;
+    }
+
+    optional FgsNotificationPermissionState fgs_notification_permission_state = 38;
 }
 
 /**
@@ -17881,6 +17913,7 @@ message UserLifecycleJourneyReported {
         SYSTEM_HEADLESS = 7;
         PROFILE_CLONE = 8;
         PROFILE_PRIVATE = 9;
+        PROFILE_SUPERVISING = 10;
     }
     optional UserType user_type = 5;
     // What are the flags attached to the target user

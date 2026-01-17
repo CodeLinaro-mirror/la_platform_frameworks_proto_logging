@@ -1582,7 +1582,7 @@ message Atom {
     extensions 1247; // NpuWorkEventOccurred npu_work_event_occurred
     extensions 1248; // WsNotificationSubscriptionRequested ws_notification_subscription_requested
     extensions 1249; // WsNotificationSubscriptionLatencyReported ws_notification_subscription_latency_reported
-    extensions 1250; // WebappTwaInstallerAppInstalled webapp_twa_installer_app_installed
+    extensions 1250; // WebappInstallerAppInstalled webapp_installer_app_installed
     extensions 1251; // WebappUsageReported webapp_usage_reported
     extensions 1252; // CarrierPrivilegesReported carrier_privileges_reported
     extensions 1253; // AutomaticTimeZoneChangeRevertedByUser
@@ -1590,13 +1590,16 @@ message Atom {
     extensions 1255; // TimeZoneTransition
     extensions 1256; // MemcgMemoryProcessKillEvent memcg_memory_process_kill_event
     extensions 1257; // WearTrayOpenKeyEventOccured wear_tray_open_key_event_occurred
-    extensions 1258; // WearNotificationFullViewEventReported wear_notification_full_view_event_reported
+    extensions 1258; // WearNotificationUiEventReported wear_notification_ui_event_reported
     extensions 1259; // WearNotificationTrayEventReported wear_notification_tray_event_reported
     extensions 1260; // BluetoothGattOffloadSessionStateChanged bluetooth_gatt_offload_session_state_changed
     extensions 1261; // RemoteRouteInfoReported remote_route_info_reported
     extensions 1262; // MediaOutputClicked media_output_clicked
     extensions 1263; // OutputSwitcherEntryClicked output_switcher_entry_clicked
     extensions 1264; // WearSystemTrayIconUpdated wear_system_tray_icon_updated
+    extensions 1265; // ContactsPickerSessionStartedReported contacts_picker_session_started_reported
+    extensions 1266; // ContactsPickerSessionFinishedReported contacts_picker_session_finished_reported
+    extensions 1267; // NativeZygoteStarted native_zygote_started
 
 
     extensions 9999; // Atom9999 atom_9999
@@ -5393,7 +5396,7 @@ message StyleUIChanged {
     optional string shortcut_slot_id = 31;
     optional int32 lock_effect_id_hash = 32;
     optional int32 clock_seed_color = 33;
-    optional android.stats.style.CustomizationPickerSrceen customization_picker_screen = 34;
+    optional android.stats.style.CustomizationPickerScreen customization_picker_screen = 34;
     optional android.stats.style.AppIconStyle app_icon_style = 35;
     optional bool use_clock_customization = 36;
 }
@@ -8075,7 +8078,7 @@ message BootTimeEventElapsedTime {
         LAUNCHER_START = 21;
         // Represents the completion of launcher's initial rendering. User can use other apps from
         // launcher from this point.
-        // TODO: add logging
+        // Logged from Desktop Login app. TODO: add logging in Launcher.
         LAUNCHER_SHOWN = 22;
     }
 

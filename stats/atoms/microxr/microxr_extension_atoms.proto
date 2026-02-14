@@ -20,6 +20,7 @@ package android.os.statsd.microxr;
 
 import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
+import "frameworks/proto_logging/stats/enums/microxr/enums.proto";
 
 option java_package = "com.android.os.statsd.microxr";
 option java_multiple_files = true;
@@ -27,30 +28,31 @@ option java_multiple_files = true;
 extend Atom {
   // Pushed atoms (platform).
   optional MicroXrDeviceBootCompleteReported
-      micro_xr_device_boot_complete_reported = 901 [(module) = "microxr"];
+      micro_xr_device_boot_complete_reported = 901 [(module_name) = "microxr"];
   optional MicroXrDonDoffStateChanged micro_xr_don_doff_state_changed = 1182
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
   optional MicroXrPhotoCaptured micro_xr_photo_captured = 1196
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
   optional MicroXrVideoCaptured micro_xr_video_captured = 1197
-      [(module) = "microxr"];
+      [(module_name) = "microxr"];
+  optional MicroXrOtaReported micro_xr_ota_reported = 1299 [(module_name) = "microxr"];
 
   // Pushed atoms (generic vendor extensions).
   optional MicroXrSoundTriggerDetected micro_xr_sound_trigger_detected = 300001
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
   optional MicroXrAudioPlaybackCompleted micro_xr_audio_playback_completed =
-      300002 [(module) = "microxr-vendor"];
+      300002 [(module_name) = "microxr-vendor"];
   optional MicroXrMcuCrashOccurred micro_xr_mcu_crash_occurred = 300000
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
   optional MicroXrMcuPowerDeepSleepInfo micro_xr_mcu_power_deep_sleep_info =
-      300003 [(module) = "microxr-vendor"];
+      300003 [(module_name) = "microxr-vendor"];
   optional MicroXrMcuBootTimeReported micro_xr_mcu_boot_time_reported = 300004
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
   optional MicroXrMcuMemorySnapshotReported
       micro_xr_mcu_memory_snapshot_reported = 300005
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
   optional MicroXrApWakeupReported micro_xr_ap_wakeup_reported = 300006
-      [(module) = "microxr-vendor"];
+      [(module_name) = "microxr-vendor"];
 }
 
 /**
@@ -458,4 +460,24 @@ message MicroXrApWakeupReported {
 
   // The reason why the MCU woke up the AP.
   optional ApWakeupReason reason = 2;
+}
+
+/**
+ * Logged when OTA event is triggered.
+ */
+message MicroXrOtaReported {
+  // The version current OTA event is installed.
+  optional string version = 1;
+
+  // The size to update for current OTA event.
+  optional int64 update_size_bytes = 2;
+
+  // The companion device associated with the frame.
+  optional android.os.statsd.microxr.CompanionDevice companion_device = 3;
+
+  // The update status of current OTA event.
+  optional android.os.statsd.microxr.UpdateStatus update_status = 4;
+
+  // The update reason of current OTA event.
+  optional android.os.statsd.microxr.UpdateReason update_reason = 5;
 }

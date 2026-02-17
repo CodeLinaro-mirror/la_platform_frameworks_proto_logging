@@ -195,3 +195,44 @@ enum SatelliteSessionConnectType {
   // Session connect type for subscriber is Manual
   SATELLITE_SESSION_CONNECT_TYPE_MANUAL = 2;
 }
+
+enum SatelliteEntitlementQueryTrigger {
+  // Entitlement refresh trigger event is unknown
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_UNKNOWN = 0;
+  // Entitlement refresh triggered on boot up
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_BOOTUP = 1;
+  // Entitlement refresh triggered on daily timer
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_REFRESH_TIMER = 2;
+  // Entitlement refresh triggered on internet status change
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_INTERNET_CONNECTED = 3;
+  // Entitlement refresh triggered on carrier config
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_CARRIER_CONFIG_CHANGED = 4;
+  // Entitlement refresh triggered on FCM tickle
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_FCM_TICKLE = 5;
+  // Entitlement refresh triggered on SIM refresh
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_SIM_REFRESH = 6;
+  // Entitlement refresh triggered on toggling airplane mode
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_AIRPLANE_MODE_TOGGLE = 7;
+  // Retry entitlement query
+  SATELLITE_ENTITLEMENT_QUERY_TRIGGER_RETRY = 8;
+}
+
+// Defines the source or reason for satellite service eligibility.
+enum SatelliteEligibilitySource {
+  // Unknown or unspecified eligibility source.
+  SATELLITE_ELIGIBILITY_SOURCE_UNKNOWN = 0;
+  // Service is available because the device/subscription is entitled.
+  SATELLITE_ELIGIBILITY_SOURCE_ENTITLEMENT = 1;
+  // Service is available based on a carrier configuration.
+  SATELLITE_ELIGIBILITY_SOURCE_CARRIER_CONFIG = 2;
+}
+
+// Defines the source of emergency number used in emergency call handover intent
+enum EmergencyNumberSource {
+  // Emergency number source is unknown
+  EMERGENCY_NUMBER_SOURCE_UNKNOWN = 0;
+  // Emergency number source is the number manually dialed by user
+  EMERGENCY_NUMBER_SOURCE_USER_DIALED = 1;
+  // Emergency number source is the redirection number provided by carrier
+  EMERGENCY_NUMBER_SOURCE_CARRIER_REDIRECTION = 2;
+}

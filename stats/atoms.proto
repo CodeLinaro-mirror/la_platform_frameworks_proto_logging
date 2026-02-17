@@ -107,6 +107,7 @@ import "frameworks/proto_logging/stats/enums/telephony/enums.proto";
 import "frameworks/proto_logging/stats/enums/transparency/enums.proto";
 import "frameworks/proto_logging/stats/enums/uwb/enums.proto";
 import "frameworks/proto_logging/stats/enums/view/enums.proto";
+import "frameworks/proto_logging/stats/enums/wear/media/enums.proto";
 import "frameworks/proto_logging/stats/enums/wifi/enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/textclassifier/textclassifier_enums.proto";
 import "frameworks/proto_logging/stats/enums/stats/otaupdate/updateengine_enums.proto";
@@ -1571,7 +1572,7 @@ message Atom {
     extensions 1237; // WearWatchFaceAllComplicationsLoaded wear_watch_face_all_complications_loaded
     extensions 1238; // WearSysUiCarouselAddTileButtonInteractionReported wear_sys_ui_carousel_add_tile_button_interaction_reported
     extensions 1239; // WearSysUiCarouselTileManagementEditButtonTapped wear_sys_ui_carousel_tile_management_edit_button_tapped
-    extensions 1240 ; // TaskContinuityMessageSent task_continuity_message_sent
+    extensions 1240; // TaskContinuityMessageSent task_continuity_message_sent
     extensions 1241; // TaskContinuityMessageReceived task_continuity_message_received
     extensions 1242; // HandoffRequested handoff_requested
     extensions 1243; // HandoffRequestFinished handoff_request_finished
@@ -1581,13 +1582,42 @@ message Atom {
     extensions 1247; // NpuWorkEventOccurred npu_work_event_occurred
     extensions 1248; // WsNotificationSubscriptionRequested ws_notification_subscription_requested
     extensions 1249; // WsNotificationSubscriptionLatencyReported ws_notification_subscription_latency_reported
-    extensions 1250; // WebappTwaInstallerAppInstalled webapp_twa_installer_app_installed
+    extensions 1250; // WebappInstallerAppInstalled webapp_installer_app_installed
     extensions 1251; // WebappUsageReported webapp_usage_reported
     extensions 1252; // CarrierPrivilegesReported carrier_privileges_reported
     extensions 1253; // AutomaticTimeZoneChangeRevertedByUser
     extensions 1254; // TimeZoneDetectionDiscrepancy
     extensions 1255; // TimeZoneTransition
     extensions 1256; // MemcgMemoryProcessKillEvent memcg_memory_process_kill_event
+    extensions 1257; // WearTrayOpenKeyEventOccured wear_tray_open_key_event_occurred
+    extensions 1258; // WearNotificationUiEventReported wear_notification_ui_event_reported
+    extensions 1259; // WearNotificationTrayEventReported wear_notification_tray_event_reported
+    extensions 1260; // BluetoothGattOffloadSessionStateChanged bluetooth_gatt_offload_session_state_changed
+    extensions 1261; // RemoteRouteInfoReported remote_route_info_reported
+    extensions 1262; // MediaOutputClicked media_output_clicked
+    extensions 1263; // OutputSwitcherEntryClicked output_switcher_entry_clicked
+    extensions 1264; // WearSystemTrayIconUpdated wear_system_tray_icon_updated
+    extensions 1265; // ContactsPickerSessionStartedReported contacts_picker_session_started_reported
+    extensions 1266; // ContactsPickerSessionFinishedReported contacts_picker_session_finished_reported
+    extensions 1267; // NativeZygoteStarted native_zygote_started
+    extensions 1268; // AudioHardeningReported audio_hardening_reported
+    extensions 1269; // NpuAppBlocked npu_app_blocked
+    extensions 1270; // CarrierServiceConfigOverridesReported carrier_service_config_overrides_reported
+    extensions 1271; // CredentialManagerSettingsEventReported credential_manager_settings_event_reported
+    extensions 1272; // MemoryLimiter memory_limiter_over_limit_event
+    extensions 1273; // CrossDeviceSyncEvent cross_device_sync_event
+    extensions 1274; // UprobeStatsInternalError uprobe_stats_internal_error
+    extensions 1275; // UprobeStatsInvocation uprobe_stats_invocation
+    extensions 1276; // UprobeStatsBpfAttached uprobe_stats_bpf_attached
+    extensions 1277; // UprobeStatsBpfMapPolled uprobe_stats_bpf_map_polled
+    extensions 1278; // InputUnfinishedMotionEventReported input_unfinished_motion_event_reported
+    extensions 1279; // MediaProcessingEventReported media_processing_event_reported
+    extensions 1280; // HfpAudioDisconnectReported hfp_audio_disconnect_reported
+    extensions 1281; // SignInDuration sign_in_duration
+    extensions 1282; // AcquireTrustTokenCalled acquire_trust_token_called
+    extensions 1283; // VerifyTrustTokenCalled verify_trust_token_called
+    extensions 1284; // RefreshTrustTokenStarted refresh_trust_token_started
+    extensions 1285; // RefreshTrustTokenFinished refresh_trust_token_finished
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -1602,6 +1632,7 @@ message Atom {
     extensions 300003; // MicroXrMcuPowerDeepSleepInfo micro_xr_mcu_power_deep_sleep_info
     extensions 300004; // MicroXrMcuBootTimeReported micro_xr_mcu_boot_time_reported
     extensions 300005; // MicroXrMcuMemorySnapshotReported micro_xr_mcu_memory_snapshot_reported
+    extensions 300006; // MicroXrApWakeupReported micro_xr_ap_wakeup_reported
 
     extensions 349999; // TestGenericVendorAtomReported test_generic_vendor_atom_reported
 
@@ -1912,6 +1943,7 @@ message Atom {
     extensions 10260; // AppUsageQueryEventStats app_usage_query_event_stats
     extensions 10261; // WsPhoneMetadataSnapshot ws_phone_metadata_snapshot
     extensions 10262; // UsageEventReportedStats usage_event_reported_stats;
+    extensions 10263; // TrustTokenState trust_token_state
     extensions 99999; // Atom99999 atom_99999
 
     // }}} End pulled Android platform extension atoms.
@@ -5382,7 +5414,7 @@ message StyleUIChanged {
     optional string shortcut_slot_id = 31;
     optional int32 lock_effect_id_hash = 32;
     optional int32 clock_seed_color = 33;
-    optional android.stats.style.CustomizationPickerSrceen customization_picker_screen = 34;
+    optional android.stats.style.CustomizationPickerScreen customization_picker_screen = 34;
     optional android.stats.style.AppIconStyle app_icon_style = 35;
     optional bool use_clock_customization = 36;
 }
@@ -8064,7 +8096,7 @@ message BootTimeEventElapsedTime {
         LAUNCHER_START = 21;
         // Represents the completion of launcher's initial rendering. User can use other apps from
         // launcher from this point.
-        // TODO: add logging
+        // Logged from Desktop Login app. TODO: add logging in Launcher.
         LAUNCHER_SHOWN = 22;
     }
 
@@ -15666,6 +15698,7 @@ message PerfettoUploaded {
     optional Event event = 1;
 
     // UUID matching the one set inside the SystemInfo trace packet.
+    // The UUID LSB maps to the statsd triggering subscription ID.
     optional int64 trace_uuid_lsb = 2;
     optional int64 trace_uuid_msb = 3;
 
@@ -15705,6 +15738,10 @@ message PerfettoTrigger {
 
     // The name of the trigger which fired.
     optional string trigger_name = 2;
+
+    // UUID lsb matching the one set inside the SystemInfo trace packet.
+    // The UUID LSB maps to the statsd triggering subscription ID.
+    optional int64 trace_uuid_lsb = 3;
 }
 
 /**
@@ -16766,6 +16803,9 @@ message CellularServiceState {
 
     // Whether the subscription is an opportunistic (can change CBRS network when available).
     optional bool is_opportunistic = 18;
+
+    // PLMN
+    optional string plmn = 19;
  }
 
 /**
@@ -16995,6 +17035,9 @@ message IncomingSms {
 
     // The length of PDU in bytes
     optional int32 pdu_length = 20;
+
+    // PLMN
+    optional string plmn = 21;
 }
 
 /**
@@ -17097,6 +17140,9 @@ message OutgoingSms {
 
     // The application uid.
     optional int32 app_uid = 25[(is_uid) = true];
+
+    // PLMN
+    optional string plmn = 26;
 }
 
 /**
@@ -17289,6 +17335,9 @@ message DataCallSession {
 
     // Determine the slice capability of data network
     optional int32 slice_capability = 28;
+
+    // PLMN
+    optional string plmn = 29;
 }
 
 /**
@@ -17891,6 +17940,7 @@ message UserLifecycleJourneyReported {
         USER_LIFECYCLE = 9; // User journey from creation to deletion
         DEMOTE_MAIN_USER = 10; // Main user was demoted
         PROMOTE_MAIN_USER = 11; // An admin user was promoted to main user.
+        USER_LOGOUT = 12; // A user logout journey
     }
     optional Journey journey = 2;
     // Which user the journey is originating from - could be -1 for certain phases (eg USER_CREATE)
@@ -18080,6 +18130,12 @@ message AccessibilityShortcutStats {
     // Boolean indicating whether the user turns on qs shortcut for any
     // accessibility feature that support qs shortcut.
     optional bool use_qs_shortcut = 8;
+
+    // The definition of the top-row accessibility key.
+    // From frameworks/proto_logging/stats/enums/stats/accessibility/accessibility_enums.proto.
+    optional android.stats.accessibility.ShortcutType top_row_key_type = 9;
+    // Number of accessibility services in top-row accessibility key.
+    optional int32 top_row_key_service_num = 10;
 }
 
 /**
@@ -18676,6 +18732,15 @@ message MediametricsAudioTrackDeviceUsageReported {
     // Metric log session id, a Base64Url encoded string of a randomly generated 128-bit integer.
     // An empty string means no session id is set.
     optional string log_session_id = 20;
+
+    // The media type of the original codec used for audio in this AudioTrack.
+    // Media types ('MIMETYPE_AUDIO_...' constants) from android.media.MediaFormat class are
+    // preferred, however it can be any string from the IANA list:
+    //   https://www.iana.org/assignments/media-types/media-types.xhtml#audio
+    // for example, 'audio/opus', or even unlisted vendor extensions, typically starting
+    // with 'x-' prefix, for example 'audio/x-immersive-1'.
+    // In any case, if this string is specified, it must start with 'audio/' prefix.
+    optional string codec_provenance = 21;
 }
 
 /**
@@ -20516,6 +20581,9 @@ message PackageInstallationSessionReported {
     // Number of dependencies that are missing and are required for this install to be successful.
     // Provided when is_install_dependencies_enabled is set.
     optional int32 missing_dependencies_count = 28;
+
+    // The process importance of the app being updated.
+    optional int32 app_importance = 29;
 }
 
 message PackageUninstallationReported {
@@ -23195,6 +23263,7 @@ message TracingServiceReportEvent {
   optional Event event = 1;
 
   // UUID of the trace.
+  // The UUID LSB maps to the statsd triggering subscription ID.
   optional int64 trace_uuid_lsb = 2;
   optional int64 trace_uuid_msb = 3;
 }
@@ -24406,6 +24475,9 @@ message IncomingMms {
 
     // The length of PDU in bytes
     optional int32 pdu_length = 15;
+
+    // PLMN
+    optional string plmn = 16;
 }
 
 /**
@@ -24475,6 +24547,9 @@ message OutgoingMms {
 
     // The application uid.
     optional int32 app_uid = 18 [(is_uid) = true];
+
+    // PLMN
+    optional string plmn = 19;
 }
 
 message PrivacySignalNotificationInteraction {
@@ -25290,6 +25365,9 @@ message WearMediaOutputSwitcherLaunched {
 
     // The result of OutputSwticher launch.
     optional com.google.android.wearable.media.routing.LaunchResult result = 3;
+
+    // The source of media for which OutputSwticher is launched.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 4;
 }
 
 /**
@@ -25301,6 +25379,7 @@ message WearMediaOutputSwitcherLaunched {
 message WearMediaOutputSwitcherFinished {
     optional bool user_did_some_activity = 1;
     optional bool is_device_connected = 2;
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 3;
 }
 
 /**
@@ -25332,6 +25411,12 @@ message WearMediaOutputSwitcherConnectionReported {
     // For differentiating if the bluetooth device is connected from already
     // paired device list or from the bluetooth settings flow.
     optional bool is_already_paired = 8;
+
+    // The media source for which the output switching is being done.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 9;
+
+    // The custom route type if the playback is happening on a custom route.
+    optional com.google.android.wearable.media.sessions.CustomRouteType custom_route_type = 10;
 }
 
 /**
@@ -25349,6 +25434,9 @@ message WearMediaOutputSwitcherDeviceScanTriggered {
     optional string triggering_package_name = 2;
 
     optional com.google.android.wearable.media.routing.OpType op_type = 3;
+
+    // The media source for which the outputs will be scanned.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 4;
 }
 
 /**
@@ -25360,6 +25448,9 @@ message WearMediaOutputSwitcherDeviceScanTriggered {
 message WearMediaOutputSwitcherFirstDeviceScanLatency {
     // The latency of scanning the first device
     optional int32 latency_in_millis = 1;
+
+    // The media source for which the outputs are being scanned.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 2;
 }
 
 /**
@@ -25374,6 +25465,9 @@ message WearMediaOutputSwitcherAllDevicesScanLatency {
 
     // Type of target device.
     optional com.google.android.wearable.media.routing.MediaDeviceType target_device_type = 2;
+
+    // The media source for which the outputs are being scanned.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 3;
 }
 
 /**
@@ -25391,6 +25485,9 @@ message WearMediaOutputSwitcherConnectDeviceLatency {
 
     // Type of target device.
     optional com.google.android.wearable.media.routing.MediaDeviceType target_device_type = 3;
+
+    // The media source for which the output switching was done.
+    optional com.google.android.wearable.media.routing.MediaSource media_source = 4;
 }
 
 /**

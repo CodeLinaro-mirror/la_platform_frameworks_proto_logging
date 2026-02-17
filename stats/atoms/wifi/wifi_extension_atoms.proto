@@ -501,6 +501,8 @@ message WifiSettingInfo {
         QOS_APPLICATION_CENTRIC = 11;
         // Whether mobility state is set
         MOBILITY_STATE_AVAILABLE = 12;
+        // Whether the wificond migration enabled overlay is set
+        WIFICOND_MIGRATION_ENABLED = 13;
     }
 
     // Name of the Wifi setting
@@ -1149,14 +1151,14 @@ message WifiPowerStatsReported {
     // duration of the radio is on (unit: ms)
     optional int32 radio_on_time_ms = 2;
 
-    // duration of the radio is in transmit state (unit: ms), all packets including mgnt/data/action frame.
+    // Tx time (unit: ms) within reporting_event, all packets including mgnt/data/action frame.
     optional int32 tx_time_ms = 3;
 
-    // duration of the radio is in receiving data state (unit: ms)
+    // Rx timne (unit: ms) within reporting_event, all packets including mgnt/data/action frame.
     optional int32 rx_time_ms = 4;
 
-    // Rx packets for my BSS data. (unit: ms)
-    optional int32 mybss_ucastrx_time_ms = 5;
+    // Reserved field for future use
+    optional int32 reserved_field = 5 [deprecated = true];
 
     // The number of receiving idle/listening levels which is basically defined by band and bandwidth combinations of the chip capability
     optional int32 rx_listening_levels_num = 6;
@@ -1176,7 +1178,7 @@ message WifiPowerStatsReported {
     // Tx number of spatial streams
     repeated int32 tx_nss = 11;
 
-    // Tx number of times a transmit/reception occurred with this rate combination
+    // Tx number of times a transmit occurred. Need to analyze with tx_rate_index.
     repeated int32 tx_count = 12;
 
      // Rx index representing a specific data rate
@@ -1191,10 +1193,10 @@ message WifiPowerStatsReported {
     // Rx number of spatial streams
     repeated int32 rx_nss = 16;
 
-    // Rx number of times a transmit/reception occurred with this rate combination
+    // Rx number of times a reception occurred. Need to analyze with rx_rate_index.
     repeated int32 rx_count = 17;
 
-    // The total time the chip is powered on (unit: ms)
+    // The total time the chip is powered on (unit: ms) during reporting_event.
     optional int32 wlan_pwr_on_time_ms = 18;
 
     // The number of sleep levels.
@@ -1208,6 +1210,9 @@ message WifiPowerStatsReported {
 
     // The working wifi role(s) while reporting
     optional int32 wifi_role = 22;
+
+    // Event that triggers reporting
+    optional android.net.wifi.WifiPowerStatsReportedEvent reporting_event = 23;
 }
 
 /**

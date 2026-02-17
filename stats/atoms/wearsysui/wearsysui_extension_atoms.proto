@@ -21,6 +21,7 @@ package android.os.statsd.wearsysui;
 import "frameworks/proto_logging/stats/atoms.proto";
 import "frameworks/proto_logging/stats/atom_field_options.proto";
 import "frameworks/proto_logging/stats/enums/app/wearsysui/wearsysui_enums.proto";
+import "frameworks/proto_logging/stats/enums/app/wearservices/wearservices_enums.proto";
 
 option java_package = "com.android.os.wearsysui";
 option java_multiple_files = true;
@@ -49,6 +50,15 @@ extend Atom {
       [(module) = "wearsysui"];
   optional WearSysUiCarouselTileManagementEditButtonTapped
       wear_sys_ui_carousel_tile_management_edit_button_tapped = 1239
+      [(module) = "wearsysui"];
+  optional WearTrayOpenKeyEventOccurred wear_tray_open_key_event_occurred = 1257
+      [(module) = "wearsysui"];
+  optional WearNotificationUiEventReported
+      wear_notification_ui_event_reported = 1258
+      [(module) = "wearsysui"];
+  optional WearNotificationTrayEventReported wear_notification_tray_event_reported = 1259
+      [(module) = "wearsysui"];
+  optional WearSystemTrayIconUpdated wear_system_tray_icon_updated = 1264
       [(module) = "wearsysui"];
 }
 
@@ -165,7 +175,7 @@ message WearTileTapReported {
 // 2. User interacts with live entry item.
 message WearLiveEntryEventReported {
   // UiEvent ID associated with this event like UI_UPDATED, TAPPED, DISMISSED, OHG_INTERACTED, LONG_PRESS etc.
-  optional int64 ui_event_id = 1;
+  optional int32 event_id = 1;
 
   // The package name of the app that is providing the content. Note this includes
   // packages not installed on the watch, so it cannot be UID.
@@ -188,7 +198,7 @@ message WearLiveEntryEventReported {
  */
 message WearLiveUpdateSettingEventReported{
   // UiEvent for the interaction that happened ex. LIVE_UPDATE_SETTING_SHOWN, SELECTED etc.
-  optional int64 ui_event_id = 1;
+  optional int32 event_id = 1;
 
   // Package name of the app for which settings is shown. Note this includes
   // packages not installed on the watch, so it cannot be UID.
@@ -266,4 +276,114 @@ message WearSysUiCarouselTileManagementEditButtonTapped {
   optional string component_class_name = 3;
   // The index of the tile in the wear services tile list.
   optional int32 tile_wear_services_index = 4;
+}
+
+// Atom logged when a tray open key event is received by sysui.
+//
+// This is sent when the watch is offloaded and the user rotates the crown or swipes up/down on the screen.
+//
+// Logged from  https://source.corp.google.com/piper///depot/google3/java/com/google/android/clockwork/sysui/common/uimodetray/TrayEventsHandler.java
+// Logged ~6 times per day per device.
+message WearTrayOpenKeyEventOccurred {
+  // The key code for the key event that triggered the tray open.
+  optional int32 key_code = 1;
+  // The timestamp from the key event.
+  // https://developer.android.com/reference/android/view/KeyEvent#getEventTime()
+  optional int64 event_time_ms = 2;
+}
+
+/**
+ * Atom containing user interaction associated with a notification.
+ *
+ * Logged from: google3/java/com/google/android/clockwork/sysui/common/logging/NotificationLogger.java
+ *
+ */
+message WearNotificationUiEventReported {
+  // UiEvent of the event reported including UI shown, UI removed, touch, scrolled, RSB scrolled, open on phone, open on watch etc.
+  optional int32 event_id = 1;
+  // The package name of the app that is providing the content. Note this includes
+  // packages not installed on the watch, so it cannot be UID.
+  optional string package_name = 2;
+  // Surface where full view is being shown
+  optional android.app.wearsysui.NotificationSurface surface = 3;
+  // State of the notification
+  optional android.app.wearsysui.NotificationState state = 4;
+  // Instance of the notification or a given surface. This is needed since we
+  // can have 1+ instances of HUN on top of each other from same app.
+  optional int32 instance = 5;
+}
+
+/**
+ * Atom logged when an event happens in the notification tray.
+ *
+ * Logged from: google3/java/com/google/android/clockwork/sysui/common/logging/NotificationLogger.java
+ *
+ */
+message WearNotificationTrayEventReported {
+  // UiEvent of the event reported (this includes TRAY_OPENED)
+  optional int32 event_id = 1;
+  // Number of live entries present in the tray
+  optional int32 num_liveentries = 2;
+  // The live entries in the tray, in the order that they appear there
+  optional WearLiveEntriesList live_entries_list = 3 [(log_mode) = MODE_BYTES];
+  // Number of notifications present in the tray
+  optional int32 num_notifications = 4;
+  // The notifications in the panel, in the order that they appear there
+  optional WearNotificationsList notifications_list = 5 [(log_mode) = MODE_BYTES];
+}
+
+/**
+ * Proto describing the live entries present.
+ */
+message WearLiveEntries {
+  // Package identifier. An integer index assigned to each distinct package generated on the device to distinguish apps on a single device.
+  // Not the app uid and cannot be translated to package name.
+  optional int32 package_id = 1;
+  // Live Entry content type
+  optional android.app.wearsysui.LiveEntryContentType content_type = 2;
+  // Live Entry text type
+  optional android.app.wearsysui.LiveEntryTextType text_type = 3;
+}
+
+/**
+ * Proto describing the list of live entries present.
+ */
+message WearLiveEntriesList {
+  repeated WearLiveEntries live_entries = 1;
+}
+
+/**
+ * Proto describing metadata about the content.
+ */
+message WearNotification {
+  // Package identifier. An integer index assigned to each distinct package generated on the device to distinguish apps on a single device.
+  // Not the app uid and cannot be translated to package name.
+  optional int32 package_id = 1;
+  // The style of the notification
+  optional android.app.wearservices.NotificationStyle style = 2;
+  // The category of the notification
+  optional android.app.wearservices.NotificationCategory category = 3;
+}
+
+/**
+ * Proto describing the list of notifications present.
+ */
+message WearNotificationsList {
+  repeated WearNotification notifications = 1;
+}
+
+/**
+ * Atom logged when a system tray icon is updated.
+ *
+ * Logged from: google3/java/com/google/android/clockwork/sysui/common/logging/WatchFaceOverlayLogger.kt
+ *
+ * Estimated Logging Rate:
+ * Peak: 40 times per day per device | Avg: 6 per device per day
+ *
+ */
+message WearSystemTrayIconUpdated {
+  // Type of icon shown on the screen
+  optional android.app.wearsysui.IconType icon_type = 1;
+  // The new state of the icon.
+  optional android.app.wearsysui.State state = 2;
 }

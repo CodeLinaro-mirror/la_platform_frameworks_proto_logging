@@ -142,6 +142,26 @@ enum TerribleErrorType {
   TYPE_TOO_MANY_LOW_POWER_STANDBY_PORTS = 19;
   // Indicate invalid network permission is sent to netd
   TYPE_INVALID_NET_PERM_SENT_TO_NETD = 20;
+  // Failed to read network stats from storage.
+  TYPE_NETWORK_STATS_READ_ERROR = 21;
+  // Failed to write network stats to storage.
+  TYPE_NETWORK_STATS_WRITE_ERROR = 22;
+  // Failed to remove UID stats from storage.
+  TYPE_NETWORK_STATS_REMOVE_UID_ERROR = 23;
+  // Failed to remove old data from network stats storage.
+  TYPE_NETWORK_STATS_REMOVE_DATA_ERROR = 24;
+  // Failed to create persistent counters for FastDataInput feature.
+  TYPE_NETWORK_STATS_FAST_DATA_INPUT_COUNTERS_CREATE_ERROR = 25;
+  // Failed to read persistent counters for FastDataInput feature.
+  TYPE_NETWORK_STATS_FAST_DATA_INPUT_COUNTERS_READ_ERROR = 26;
+  // Failed to load collection for FastDataInput feature.
+  TYPE_NETWORK_STATS_FAST_DATA_INPUT_COLLECTION_LOAD_ERROR = 27;
+  // Failed to update persistent counters for FastDataInput feature.
+  TYPE_NETWORK_STATS_FAST_DATA_INPUT_COUNTERS_UPDATE_ERROR = 28;
+  // Failed to read legacy stats for data migration.
+  TYPE_NETWORK_STATS_LEGACY_STATS_READ_ERROR = 29;
+  // Comparison between imported and legacy stats failed.
+  TYPE_NETWORK_STATS_COMPARISON_ERROR = 30;
 }
 
 // Type of critical bytes event.
@@ -173,6 +193,14 @@ enum CriticalCountsEventType {
   CRITICAL_COUNTS_EVENT_TYPE_NETD_SET_PERMISSION_INTERNET = 6;
   // Counts the number of app ids with permission UPDATE_DEVICE_STATS sent to netd.
   CRITICAL_COUNTS_EVENT_TYPE_NETD_SET_PERMISSION_UPDATE_DEVICE_STATS = 7;
+  // Counts the number of times the long-deprecated requestRouteToHost* methods succeeded.
+  CRITICAL_COUNTS_EVENT_TYPE_REQUESTROUTETOHOST_OK = 8;
+  // Counts the number of times the long-deprecated requestRouteToHost* methods fails.
+  CRITICAL_COUNTS_EVENT_TYPE_REQUESTROUTETOHOST_FAIL = 9;
+  // Counts the number of times captive portal app is not found by NetworkMonitor.
+  CRITICAL_COUNTS_EVENT_TYPE_CAPTIVE_APP_NOT_FOUND = 10;
+  // The NsdManager picker sent back a service type with invalid format
+  CRITICAL_COUNTS_EVENT_TYPE_INVALID_SERVICE_TYPE_FROM_NSD_PICKER = 11;
 }
 
 // Type of critical duration event.
@@ -180,6 +208,8 @@ enum CriticalDurationEventType {
   CRITICAL_DURATION_EVENT_TYPE_UNKNOWN = 0;
   // Total BPF objects loaded time in milliseconds.
   CRITICAL_DURATION_EVENT_TYPE_BPF_TOTAL_OBJECTS_LOAD_TIME_MILLISECONDS = 1;
+  // Total duration in milliseconds that a OTT call app was active for slicing.
+  CRITICAL_DURATION_EVENT_TYPE_OTT_SESSION_DURATION_MS = 2;
 }
 
 // Type of NetworkRequest. See android.net.NetworkRequest.

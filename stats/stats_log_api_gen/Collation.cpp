@@ -41,10 +41,18 @@ using std::map;
 
 const bool dbg = false;
 
-const int PLATFORM_PULLED_ATOMS_START = 10000;
-const int PLATFORM_PULLED_ATOMS_END = 99999;
-const int VENDOR_PULLED_ATOMS_START = 150000;
-const int VENDOR_PULLED_ATOMS_END = 199999;
+struct AtomIdRange {
+    int start;
+    int end;
+};
+
+const AtomIdRange PLATFORM_PULLED_ATOMS_RANGE = {10000, 99999};
+const AtomIdRange VENDOR_PULLED_ATOMS_RANGE = {150000, 199999};
+const AtomIdRange GENERIC_VENDOR_PULLED_ATOMS_RANGE = {350000, 399999};
+
+static bool isAtomIdInRange(int atomId, const AtomIdRange& range) {
+    return atomId >= range.start && atomId <= range.end;
+}
 
 //
 // AtomDecl class
@@ -606,37 +614,47 @@ static void populateFieldNumberToAtomDeclSet(const shared_ptr<AtomDecl>& atomDec
 
 static AtomType getAtomType(const FieldDescriptor& atomField) {
     const int atomId = atomField.number();
-    if ((atomId >= PLATFORM_PULLED_ATOMS_START && atomId <= PLATFORM_PULLED_ATOMS_END) ||
-        (atomId >= VENDOR_PULLED_ATOMS_START && atomId <= VENDOR_PULLED_ATOMS_END)) {
+    if (isAtomIdInRange(atomId, PLATFORM_PULLED_ATOMS_RANGE) ||
+        isAtomIdInRange(atomId, VENDOR_PULLED_ATOMS_RANGE) ||
+        isAtomIdInRange(atomId, GENERIC_VENDOR_PULLED_ATOMS_RANGE)) {
         return ATOM_TYPE_PULLED;
     } else {
         return ATOM_TYPE_PUSHED;
     }
 }
 
+static bool is_atom_in_module(const FieldDescriptor& atomField, const string& moduleName) {
+    if (moduleName == DEFAULT_MODULE_NAME) {
+        return true;
+    }
+
+    const int moduleNameCount = atomField.options().ExtensionSize(os::statsd::module_name);
+    for (int j = 0; j < moduleNameCount; ++j) {
+        if (atomField.options().GetExtension(os::statsd::module_name, j) == moduleName) {
+            return true;
+        }
+    }
+
+    const int moduleCount = atomField.options().ExtensionSize(os::statsd::module);
+    for (int j = 0; j < moduleCount; ++j) {
+        if (atomField.options().GetExtension(os::statsd::module, j) == moduleName) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 static int collate_from_field_descriptor(const FieldDescriptor& atomField, const string& moduleName,
                                          Atoms& atoms) {
     int errorCount = 0;
 
-    if (moduleName != DEFAULT_MODULE_NAME) {
-        const int moduleCount = atomField.options().ExtensionSize(os::statsd::module);
-        bool moduleFound = false;
-        for (int j = 0; j < moduleCount; ++j) {
-            const string atomModuleName = atomField.options().GetExtension(os::statsd::module, j);
-            if (atomModuleName == moduleName) {
-                moduleFound = true;
-                break;
-            }
+    if (!is_atom_in_module(atomField, moduleName)) {
+        if (dbg) {
+            printf("   Skipping %s (%d)\n", std::string(atomField.name()).c_str(),
+                   atomField.number());
         }
-
-        // This atom is not in the module we're interested in; skip it.
-        if (!moduleFound) {
-            if (dbg) {
-                printf("   Skipping %s (%d)\n", std::string(atomField.name()).c_str(),
-                       atomField.number());
-            }
-            return errorCount;
-        }
+        return errorCount;
     }
 
     if (dbg) {

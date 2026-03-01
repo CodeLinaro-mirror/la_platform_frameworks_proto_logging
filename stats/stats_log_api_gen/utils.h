@@ -87,8 +87,14 @@ bool is_repeated_field(java_type_t type);
 
 bool is_primitive_field(java_type_t type);
 
-std::optional<AtomDeclSet> get_annotations(int argIndex,
-                                      const FieldNumberToAtomDeclSet& fieldNumberToAtomDeclSet);
+template <typename R, typename C>
+std::optional<R> get_annotations(int fieldIndex, const C& fieldToAnnotationMap) {
+    auto it = fieldToAnnotationMap.find(fieldIndex);
+    if (fieldToAnnotationMap.end() == it) {
+        return std::nullopt;
+    }
+    return it->second;
+}
 
 vector<AtomField> get_enum_fields(const AtomDecl& atomDecl);
 
@@ -103,9 +109,8 @@ void write_native_atom_constants(FILE* out, const Atoms& atoms, const AtomDecl& 
 
 void write_native_atom_enums(FILE* out, const Atoms& atoms);
 
-int write_native_atom_enums_typesafe(FILE* out, const AtomDecl& atomFields, bool useScopedEnums);
-
-int write_native_atom_types(FILE* out, const Atoms& atoms, const char* pushedApiName);
+int write_native_atom_types(FILE* out, const Atoms& atoms, const char* pushedApiName,
+                            bool includeFields);
 
 void write_native_method_signature(FILE* out, const string& signaturePrefix,
                                    const vector<java_type_t>& signature,

@@ -28,29 +28,30 @@ option java_multiple_files = true;
 
 extend Atom {
   optional SatelliteController satellite_controller = 10182
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteSession satellite_session = 10183
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteIncomingDatagram satellite_incoming_datagram = 10184
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteOutgoingDatagram satellite_outgoing_datagram = 10185
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteProvision satellite_provision = 10186
-  [(module) = "telephony"];
-  optional SatelliteSosMessageRecommender satellite_sos_message_recommender = 10187
-  [(module) = "telephony"];
-  optional CarrierRoamingSatelliteSession carrier_roaming_satellite_session = 10211
-  [(module) = "telephony"];
-  optional CarrierRoamingSatelliteControllerStats carrier_roaming_satellite_controller_stats = 10212
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
+  optional SatelliteSosMessageRecommender satellite_sos_message_recommender =
+      10187 [(module_name) = "telephony"];
+  optional CarrierRoamingSatelliteSession carrier_roaming_satellite_session =
+      10211 [(module_name) = "telephony"];
+  optional CarrierRoamingSatelliteControllerStats
+      carrier_roaming_satellite_controller_stats = 10212
+      [(module_name) = "telephony"];
   optional ControllerStatsPerPackage controller_stats_per_package = 10213
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteEntitlement satellite_entitlement = 10214
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteConfigUpdater satellite_config_updater = 10215
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
   optional SatelliteAccessController satellite_access_controller = 10219
-  [(module) = "telephony"];
+      [(module_name) = "telephony"];
 }
 
 /**
@@ -341,6 +342,12 @@ message SatelliteSosMessageRecommender {
   optional android.telephony.SatelliteSessionConnectType session_connection_mode = 13;
   // Satellite PLMN
   optional string plmn = 14;
+  // Whether device is connected to carrier roaming non-terrestrial network
+  optional bool is_in_carrier_roaming_ntn_mode = 15;
+  // The provider used by carrier for satellite emergency messaging
+  optional int32 carrier_roaming_satellite_emergency_messaging_provider = 16;
+  // The source of emergency number added in the handover intent by framework
+  optional android.telephony.EmergencyNumberSource emergency_number_source_used_in_handover_intent = 17;
 }
 
 /**
@@ -466,6 +473,8 @@ message CarrierRoamingSatelliteSession {
   optional int64 energy_consumed_nwh = 45;
   // The source of satellite service eligibility for this session.
   optional android.telephony.SatelliteEligibilitySource eligibility_source = 46;
+  // Whether wifi was connected during the session
+  optional bool is_wifi_connected = 47;
 }
 
 /**

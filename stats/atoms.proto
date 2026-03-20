@@ -2060,6 +2060,27 @@ message Atom {
     extensions 1318; // MediaRouterSetBluetoothA2dpOnReported media_router_set_bluetooth_a2dp_on_reported
     extensions 1319; // LocationButtonSessionReported location_button_session_reported
     extensions 1320; // PiaInstallStagesReported pia_install_stages_reported
+    extensions 1321; // PrivacyDashboardAgentActivityViewed privacy_dashboard_agent_activity_viewed
+    extensions 1322; // PrivacyDashboardAgentTimelineViewed privacy_dashboard_agent_timeline_viewed
+    extensions 1323; // PrivacyDashboardAgentTimelineInteractionReported privacy_dashboard_agent_timeline_interaction_reported
+    extensions 1324; // PrivacyDashboardAgentTimelineOptionInteractionReported privacy_dashboard_agent_timeline_option_interaction_reported
+    extensions 1325; // WifiContinuousRangingDistanceReported wifi_continuous_ranging_distance_reported
+    extensions 1326; // CertificateValidationFailureReported certificate_validation_failure_reported
+    extensions 1327; // TlsEncryptedClientHelloHandshakeReported tls_encrypted_client_hello_handshake_reported
+    extensions 1328; // SignaturePickerLaunched signature_picker_launched
+    extensions 1329; // SignatureSelected signature_selected
+    extensions 1330; // SignatureCreateLaunched signature_create_launched
+    extensions 1331; // SignatureCreated signature_created
+    extensions 1332; // SignaturesLoadDuration signatures_load_duration
+    extensions 1333; // SignatureSaveDuration signature_save_duration
+    extensions 1334; // SignatureProviderOpenDuration signature_provider_open_duration
+    extensions 1335; // SignatureAppError signature_app_error
+    extensions 1336; // SignatureSettingsLaunched signature_settings_launched
+    extensions 1337; // SignatureDeleted signature_deleted
+    extensions 1338; // SignatureDeleteDuration signature_delete_duration",
+    extensions 1339; // WsNotificationErrorDbExceptionCaught ws_notification_error_db_exception_caught
+    extensions 1340; // SuspiciousWakelockBehaviorReported suspicious_wakelock_behavior_reported
+    extensions 1341; // DnsHttpsEndpointEventReported dns_https_endpoint_event_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2082,7 +2103,7 @@ message Atom {
     // ID Range: 300,000 - 349,999
 
     // Pulled events will start at field 10000.
-    // Next: 10269
+    // Next: 10270
     oneof pulled {
       WifiBytesTransfer wifi_bytes_transfer = 10000
           [(module_name) = "framework"];
@@ -2482,6 +2503,7 @@ message Atom {
     extensions 10266; // Keystore2PostProcessorInfo keystore2_post_processor_info
     extensions 10267; // Keystore2KeyCreationPerUid keystore2_key_creation_per_uid
     extensions 10268; // Keystore2KeyOperationPerUid keystore2_key_operation_per_uid
+    extensions 10269; // WebViewPinQuota webview_pin_quota
     extensions 99999; // Atom99999 atom_99999
 
     // }}} End pulled Android platform extension atoms.
@@ -7188,6 +7210,12 @@ message LmkKillOccurred {
 
     // How many processes hosting foreground services
     optional int32 procs_with_foreground_services = 17;
+
+    // Anon RSS
+    optional int64 anon_rss_in_bytes = 18[(unit) = UNIT_BYTES];
+
+    // DMABUF RSS
+    optional int64 dmabuf_rss_in_bytes = 19[(unit) = UNIT_BYTES];
 }
 
 /*
@@ -8551,6 +8579,9 @@ message BootTimeEventDuration {
         // Init's total time spent for completing the 1st stage.
         // Logged from bootstat.
         ANDROID_INIT_STAGE_1 = 19;
+        // Bootloader's splash screen show duration.
+        // Logged from bootstat.
+        BOOTLOADER_SPLASH = 20;
     }
 
     // Type of the event.
@@ -10208,8 +10239,19 @@ message PackageAssociationProcessStatsProto {
     optional string component_name = 1;
     // Information on one source in this association.
     repeated PackageAssociationSourceProcessStatsProto sources = 2;
-}
 
+    // Total count of the times this association appeared.
+    optional int32 total_count = 3;
+
+    // Millisecond uptime total duration this association was around.
+    optional int64 total_duration_ms = 4[(unit) = UNIT_MILLISECONDS];
+
+    // Total count of the times this association became actively impacting its target process.
+    optional int32 active_count = 5;
+
+    // Millisecond uptime total duration this association was around.
+    optional int64 active_duration_ms = 6[(unit) = UNIT_MILLISECONDS];
+}
 
 message ProcessStatsPackageProto {
     // Name of package.
@@ -12574,6 +12616,16 @@ message ProcessStartTime {
 
     // Whether the content provider is stable.
     optional bool is_stable = 16;
+
+    enum HostingZygote {
+        HOSTING_ZYGOTE_UNKNOWN = 0;
+        HOSTING_ZYGOTE_REGULAR = 1;
+        HOSTING_ZYGOTE_WEBVIEW = 2;
+        HOSTING_ZYGOTE_APP = 3;
+    }
+
+    // The zygote from which the process was spawned.
+    optional HostingZygote hosting_zygote = 17;
 }
 
 /**
@@ -14650,7 +14702,7 @@ message RebootEscrowRebootReported {
 /**
  * Logs stats for AppSearch function calls
  *
- * Next tag: 28
+ * Next tag: 29
  */
 message AppSearchCallStatsReported {
     // The sampling interval for this specific type of stats
@@ -14745,6 +14797,9 @@ message AppSearchCallStatsReported {
 
     // Time passed while the task is running in AppSearch without any waiting time.
     optional int32 unblocked_appsearch_latency_millis = 27;
+
+    // The latency for get user instance
+    optional int32 get_user_instance_latency_millis = 28;
 }
 
 /**
@@ -16114,6 +16169,10 @@ message CameraActionEvent {
     }
 
     optional MultiResolutionImageReaderType mrir_type = 33;
+
+    // Reprocessing format
+    optional bool has_input_stream = 34;
+    optional int32 reprocess_format = 35;
 }
 
 /**
@@ -17477,6 +17536,15 @@ message DeviceTelephonyProperties {
     optional bool has_managed_profile_dedicated_sub = 4;
     // Number of SIM slots with support for Multiple Enabled Profiles on the device
     optional int32 mep_supported_slot_count = 5;
+    // Value of the ro.vendor.api_level system property
+    optional int32 ro_vendor_api_level = 6;
+    // Value of the ro.board_api_level system property
+    optional int32 ro_board_api_level = 7;
+
+    // Bitmask of available telephony features.
+    // Bits are defined by DeviceTelephonyFeatures in
+    // frameworks/proto_logging/stats/enums/telephony/enums.proto
+    optional int64 telephony_features = 8;
 }
 
 /**
@@ -25357,6 +25425,18 @@ message DisplayBrightnessChanged {
 
     // Direction of a display brightness adjustment, determined by comparing current and initial brightness in nits.
     optional android.display.BrightnessDirectionEnum brightness_direction = 27;
+
+    // Ambient color temperature, in Kelvin.
+    optional float ambient_color_temperature = 28;
+
+    // Thermal throttling status.
+    optional android.display.ThermalStatusEnum thermal_status = 29;
+
+    // Display state reason.
+    optional android.display.DisplayStateReasonEnum display_state_reason = 30;
+
+    // Display policy.
+    optional android.display.DisplayPolicyEnum display_policy = 31;
 }
 
 // Logs daily ambient brightness stats.

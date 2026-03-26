@@ -2081,6 +2081,8 @@ message Atom {
     extensions 1339; // WsNotificationErrorDbExceptionCaught ws_notification_error_db_exception_caught
     extensions 1340; // SuspiciousWakelockBehaviorReported suspicious_wakelock_behavior_reported
     extensions 1341; // DnsHttpsEndpointEventReported dns_https_endpoint_event_reported
+    extensions 1342; // AconfigErrorOccurred aconfig_error_occurred
+    extensions 1343; // VirtualGamepadStateChanged virtual_gamepad_state_changed
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2096,6 +2098,7 @@ message Atom {
     extensions 300004; // MicroXrMcuBootTimeReported micro_xr_mcu_boot_time_reported
     extensions 300005; // MicroXrMcuMemorySnapshotReported micro_xr_mcu_memory_snapshot_reported
     extensions 300006; // MicroXrApWakeupReported micro_xr_ap_wakeup_reported
+    extensions 300007; // RaiseTriggerAudioDetected raise_trigger_audio_detected
 
     extensions 349999; // TestGenericVendorAtomReported test_generic_vendor_atom_reported
 
@@ -2103,7 +2106,7 @@ message Atom {
     // ID Range: 300,000 - 349,999
 
     // Pulled events will start at field 10000.
-    // Next: 10270
+    // Next: 10271
     oneof pulled {
       WifiBytesTransfer wifi_bytes_transfer = 10000
           [(module_name) = "framework"];
@@ -2504,6 +2507,7 @@ message Atom {
     extensions 10267; // Keystore2KeyCreationPerUid keystore2_key_creation_per_uid
     extensions 10268; // Keystore2KeyOperationPerUid keystore2_key_operation_per_uid
     extensions 10269; // WebViewPinQuota webview_pin_quota
+    extensions 10270; // Keystore2OperationLatency keystore2_operation_latency
     extensions 99999; // Atom99999 atom_99999
 
     // }}} End pulled Android platform extension atoms.
@@ -15003,7 +15007,7 @@ message AppSearchInitializeStatsReported {
 /**
  * Logs detailed stats for querying in AppSearch
  *
- * Next tag: 70
+ * Next tag: 78
  */
 message AppSearchQueryStatsReported {
     // The sampling interval for this specific type of stats
@@ -15234,6 +15238,30 @@ message AppSearchQueryStatsReported {
 
     // The number of times that we called icing.
     optional int32 num_icing_calls = 69;
+
+    // Number of unquantized embeddings scored for the parent query.
+    optional int32 parent_num_unquantized_embeddings_scored = 70;
+
+    // Number of quantized embeddings scored for the parent query.
+    optional int32 parent_num_quantized_embeddings_scored = 71;
+
+    // Number of shards read from the embedding index for the parent query.
+    optional int32 parent_num_embedding_shards_read = 72;
+
+    // Number of raw embedding bytes read from the embedding index for the parent query.
+    optional int64 parent_num_embedding_bytes_read = 73;
+
+    // Number of unquantized embeddings scored for the child query.
+    optional int32 child_num_unquantized_embeddings_scored = 74;
+
+    // Number of quantized embeddings scored for the child query.
+    optional int32 child_num_quantized_embeddings_scored = 75;
+
+    // Number of shards read from the embedding index for the child query.
+    optional int32 child_num_embedding_shards_read = 76;
+
+    // Number of raw embedding bytes read from the embedding index for the child query.
+    optional int64 child_num_embedding_bytes_read = 77;
 }
 
 /**
@@ -19659,21 +19687,9 @@ message Keystore2KeyCreationWithGeneralInfo {
     // Size of the key in bits. Set to -1 if algorithm=EC.
     optional int32 key_size = 2;
 
-    // Mirror of
-    // hardware/interfaces/security/keymint/aidl/android/hardware/security/keymint/EcCurve.aidl
-    // except that an unspecified value with enum tag number 0 is added and the
-    // enum tag numbers of all other values are incremented by 1.
-    enum EcCurve {
-        EC_CURVE_UNSPECIFIED = 0;
-        P_224 = 1;
-        P_256 = 2;
-        P_384 = 3;
-        P_521 = 4;
-        CURVE_25519 = 5;
-    };
     // Elliptic curve (EC) used, if algorithm=EC. Otherwise, this is set to
     // EC_CURVE_UNSPECIFIED.
-    optional EcCurve ec_curve = 3;
+    optional android.system.security.keystore2.EcCurve ec_curve = 3;
 
     // Mirror of
     // hardware/interfaces/security/keymint/aidl/android/hardware/security/keymint/KeyOrigin.aidl
@@ -25135,6 +25151,9 @@ message IncomingMms {
 
     // PLMN
     optional string plmn = 16;
+
+    // HTTP status code
+    optional int32 http_status_code = 17;
 }
 
 /**
@@ -25207,6 +25226,9 @@ message OutgoingMms {
 
     // PLMN
     optional string plmn = 19;
+
+    // HTTP status code
+    optional int32 http_status_code = 20;
 }
 
 message PrivacySignalNotificationInteraction {

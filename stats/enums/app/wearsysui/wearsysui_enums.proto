@@ -43,11 +43,24 @@ enum LiveEntryContentType {
   CONTENT_TYPE_ONGOING_ACTIVITY = 2;
 }
 
+// This enum depicts the type of content update in Live Entry UI.
+// Next ID: 4
+enum LiveEntryUpdateType {
+  // The content update type is not specified.
+  UPDATE_TYPE_UNSPECIFIED = 0;
+  // The content is new in the UI.
+  UPDATE_TYPE_NEW = 1;
+  // The existing content is updated in the UI.
+  UPDATE_TYPE_UPDATED = 2;
+  // The content is removed from the UI.
+  UPDATE_TYPE_REMOVED = 3;
+}
+
 /**
- * Live Update Setting option selected by the user
+ * Live Entry Setting option selected by the user
  * Next ID: 3
  */
-enum LiveUpdateSettingOption {
+enum LiveEntrySettingOption {
   // Option unspecified
   OPTION_UNSPECIFIED = 0;
   // Icon and Text option selected
@@ -57,10 +70,10 @@ enum LiveUpdateSettingOption {
 }
 
 /**
- * The source from which Live Update Setting was entered
+ * The source from which Live Entry Setting was entered
  * Next ID: 4
  */
-enum LiveUpdateSettingEntrySource {
+enum LiveEntrySettingEntrySource {
   // Entry unspecified
   ENTRY_SOURCE_UNSPECIFIED = 0;
   // Entered from WFCO UI
@@ -135,4 +148,50 @@ enum IconType {
   TYPE_SCREEN_LOCK = 14;
   TYPE_THERMAL = 15;
   TYPE_UNTETHERED_SAFETY = 16;
+}
+
+/**
+ * Enum to represent the reason why a notification was skipped while processing
+ * (alerting or displaying).
+ * Next ID: 19
+ */
+enum SkippedReason {
+  SKIPPED_REASON_UNKNOWN = 0;
+  // The notification was a group summary.
+  SKIPPED_ALERT_REASON_GROUP_SUMMARY = 1;
+  // The notification was considered stale.
+  SKIPPED_ALERT_REASON_STALE_NOTIFICATION = 2;
+  // Notification was filtered by a backend filter.
+  SKIPPED_ALERT_REASON_FILTERED_BY_BACKEND_FILTER = 3;
+  // The notification was filtered due to being hidden.
+  SKIPPED_ALERT_REASON_HIDDEN = 4;
+    // The HUN was queued because an alert was already shown.
+  SKIPPED_ALERT_REASON_HUN_ALERTER_ITEM_QUEUED = 18;
+  // No notification was found in the queue to display.
+  SKIPPED_DISPLAY_REASON_NOTIFICATION_NOT_FOUND = 5;
+  // Glanceable was skipped because a HUN was shown instead.
+  SKIPPED_DISPLAY_REASON_GLANCEABLE_SKIPPED_FOR_HUN = 6;
+  // The notification was muted.
+  SKIPPED_DISPLAY_REASON_NOTIFICATION_MUTED = 7;
+  // Ringer and vibration were turned off.
+  SKIPPED_DISPLAY_REASON_RINGER_AND_VIBRATION_OFF = 8;
+  // HUN was skipped because the device was not interactive (V1 only).
+  SKIPPED_DISPLAY_REASON_HUN_SKIPPED_NOT_INTERACTIVE = 9;
+  // HUN was skipped because a new HUN window could not be added.
+  SKIPPED_DISPLAY_REASON_HUN_SKIPPED_CANNOT_ADD_WINDOW = 10;
+    // The HUN display was skipped because it was shown in tray
+  SKIPPED_DISPLAY_REASON_SHOWN_IN_TRAY = 11;
+  // The HUN display was skipped because keyboard is being shown
+  SKIPPED_DISPLAY_REASON_KEYBOARD_SHOWING = 12;
+  // The HUN display was skipped because top activity is immersive
+  SKIPPED_DISPLAY_REASON_IMMERSIVE_TOP_ACTIVITY = 13;
+  // The display was skipped because setup wizard is not complete
+  SKIPPED_DISPLAY_REASON_SETUP_WIZARD_ONGOING = 14;
+  // The display was skipped because the user is in tutorial mode
+  SKIPPED_DISPLAY_REASON_TUTORIAL_MODE = 15;
+  // The display was skipped because the keyguard is locked
+  SKIPPED_DISPLAY_REASON_KEYGUARD_LOCKED = 16;
+  // The display was skipped because the notification can launch a full screen
+  // intent
+  SKIPPED_DISPLAY_REASON_FULL_SCREEN_INTENT = 17;
 }

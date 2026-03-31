@@ -40,8 +40,8 @@ extend Atom {
       [(module_name) = "wearsysui"];
   optional WearLiveEntryEventReported wear_live_entry_event_reported = 1212
       [(module_name) = "wearsysui"];
-  optional WearLiveUpdateSettingEventReported
-      wear_live_update_setting_event_reported = 1226
+  optional WearLiveEntrySettingEventReported
+      wear_live_entry_setting_event_reported = 1226
       [(module_name) = "wearsysui"];
   optional WearTrayAnimationStarted wear_tray_animation_started = 1229
       [(module_name) = "wearsysui"];
@@ -61,6 +61,8 @@ extend Atom {
       wear_notification_tray_event_reported = 1259
       [(module_name) = "wearsysui"];
   optional WearSystemTrayIconUpdated wear_system_tray_icon_updated = 1264
+      [(module_name) = "wearsysui"];
+  optional WearNotificationProcessingSkipped wear_notification_processing_skipped = 1309
       [(module_name) = "wearsysui"];
 }
 
@@ -170,7 +172,7 @@ message WearTileTapReported {
 
 // Atom logged when an event is reported for Live Entry UI.
 //
-// Logged from: java/com/google/android/wearable/sysui/mainui/module/contentmanager/liveentry/LiveEntryStatsLogger.java
+// Logged from: /java/com/google/android/clockwork/sysui/common/logging/LiveEntryLogger.kt
 //
 // Logged when:
 // 1. New content item is displayed on live entry UI from WF Overlay or Notifications.
@@ -188,17 +190,20 @@ message WearLiveEntryEventReported {
 
   // The type of the text being displayed.
   optional android.app.wearsysui.LiveEntryTextType text_type = 4;
+
+  // The type of content update.
+  optional android.app.wearsysui.LiveEntryUpdateType update_type = 5;
 }
 /**
  * Atom logged when an event is reported for Live Update Setting UI.
  *
  * Logged from :
- * java/com/google/android/wearable/sysui/mainui/module/watchfaceoverlay/penguin/settings/logging/LiveUpdateSettingStatsLogger.kt
+ * java/com/google/android/wearable/sysui/mainui/module/watchfaceoverlay/penguin/settings/logging/LiveEntrySettingStatsLogger.kt
  * Logged when:
- * 1. Live Update Setting is shown to the user.
- * 2. User interacts with the Live Update Setting.
+ * 1. Live Entry Setting is shown to the user.
+ * 2. User interacts with the Live Entry Setting.
  */
-message WearLiveUpdateSettingEventReported{
+message WearLiveEntrySettingEventReported {
   // UiEvent for the interaction that happened ex. LIVE_UPDATE_SETTING_SHOWN, SELECTED etc.
   optional int32 event_id = 1;
 
@@ -207,10 +212,10 @@ message WearLiveUpdateSettingEventReported{
   optional string package_name = 2;
 
   // Source from which Quick Setting was entered
-  optional android.app.wearsysui.LiveUpdateSettingEntrySource entry_source = 3;
+  optional android.app.wearsysui.LiveEntrySettingEntrySource entry_source = 3;
 
    // Setting option selected by the user for this content provider
-  optional android.app.wearsysui.LiveUpdateSettingOption option_type = 4;
+  optional android.app.wearsysui.LiveEntrySettingOption option_type = 4;
 }
 
 // Atom logged when a tray animation is started.
@@ -388,4 +393,15 @@ message WearSystemTrayIconUpdated {
   optional android.app.wearsysui.IconType icon_type = 1;
   // The new state of the icon.
   optional android.app.wearsysui.State state = 2;
+}
+
+/**
+ * Atom logged when a notification processing is skipped.
+ *
+ * Logged from: google3/java/com/google/android/clockwork/sysui/common/logging/NotificationLogger.java
+ *
+ */
+message WearNotificationProcessingSkipped {
+  // The reason why the notification processing was skipped.
+  optional android.app.wearsysui.SkippedReason reason = 1;
 }

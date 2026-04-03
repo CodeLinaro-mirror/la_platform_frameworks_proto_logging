@@ -2779,9 +2779,9 @@ enum Action {
 /**
  * Id for Settings pages. Each page must have its own unique Id.
  */
-// Next ID: 2204
+// Next ID: 2207
 enum PageId {
-    reserved 2123 to 2130, 2185;
+    reserved 2123 to 2130, 2185, 2205;
 
     // Unknown page. Should not be used in production code.
     PAGE_UNKNOWN = 0;
@@ -6367,6 +6367,32 @@ enum PageId {
     // OPEN: Settings > Network & Internet > Internet
     // CATEGORY: SETTINGS
     TROUBLESHOOTING_WIFI_AUTO_CONNECTION = 2201;
+
+    // OPEN: Settings > Connected devices > USB > (click on the USB device in the connected devices list)
+    // CATEGORY: SETTINGS
+    // OS: C
+    USB_DEVICE_DETAILS_PAGE = 2204;
+
+    // OPEN: Settings > Developer options > Bluetooth
+    // CATEGORY: SETTINGS
+    DEVELOPMENT_BLUETOOTH = 2206;
+
+    // OPEN: Settings > Notifications > Notification intelligence
+    // CATEGORY: SETTINGS
+    NOTIFICATION_INTELLIGENCE = 2207;
+
+    // OPEN: Settings > Notifications > Notification intelligence > Notification organizer
+    // CATEGORY: SETTINGS
+    NOTIFICATION_ORGANIZER = 2208;
+
+    // OPEN: Settings > Notifications > Notification intelligence > Highlight notifications
+    // CATEGORY: SETTINGS
+    NOTIFICATION_SYSTEM_HIGHLIGHT = 2209;
+
+    // Action: Settings > Sound & vibration > Vibration & haptics > Keyboard vibration intensity
+    // VALUE: vibration intensity
+    // OS: W
+    ACTION_KEYBOARD_VIBRATION_INTENSITY_CHANGED = 2210;
 }
 
 // Battery Saver schedule types.
@@ -6477,6 +6503,10 @@ enum OnboardingScreen {
     SCREEN_CONFIRMATION = 4;
     SCREEN_CAPYBARA_EDUCATION = 5;
     SCREEN_CAPYBARA_SCANNER = 6;
+    SCREEN_CHOOSE_LOCK_GENERIC = 7;
+    SCREEN_CHOOSE_LOCK_PATTERN = 8;
+    SCREEN_CHOOSE_LOCK_PASSWORD = 9;
+    SCREEN_CHOOSE_LOCK_PIN = 10;
 }
 
 // Actions during the biometrics onboarding flow
@@ -6498,6 +6528,35 @@ enum OnboardingAction {
     ACTION_FACE_SKIP_LOCK_SCREEN_OFF = 14;
     ACTION_FACE_ENROLL_TRY_AGAIN = 15;
     ACTION_FACE_TRY_FAST_ENROLL = 16;
+    ACTION_OK = 17;
+    ACTION_CLEAR = 18;
+    ACTION_CONFIRM = 19;
+    ACTION_CHOOSE_LOCK_NONE = 20;
+    ACTION_CHOOSE_LOCK_SWIPE = 21;
+    ACTION_CHOOSE_LOCK_PATTERN = 22;
+    ACTION_CHOOSE_LOCK_PIN = 23;
+    ACTION_CHOOSE_LOCK_PASSWORD = 24;
+    ACTION_SCREEN_LOCK_OPTION_DIALOG_SHOWN = 25;
+    ACTION_SCREEN_LOCK_OPTION_DIALOG_CANCEL = 26;
+    ACTION_MAKE_PATTERN_VISIBLE_ON = 27;
+    ACTION_MAKE_PATTERN_VISIBLE_OFF = 28;
+    ACTION_LOCK_AFTER_SCREEN_TIMEOUT = 29;
+    ACTION_POWER_BTN_INSTANT_LOCKS_ON = 30;
+    ACTION_POWER_BTN_INSTANT_LOCKS_OFF = 31;
+    ACTION_ENHANCED_PIN_PRIVACY_ON = 32;
+    ACTION_ENHANCED_PIN_PRIVACY_OFF = 33;
+    ACTION_AUTO_CONFIRM_UNLOCK_ON = 34;
+    ACTION_AUTO_CONFIRM_UNLOCK_OFF = 35;
+    ACTION_SKIP_DIALOG_SKIP = 36;
+    ACTION_SKIP_DIALOG_CANCEL = 37;
+    ACTION_REMOVE_LOCK_DIALOG_SHOWN = 38;
+    ACTION_REMOVE_LOCK_DIALOG_OK = 39;
+    ACTION_REMOVE_LOCK_DIALOG_CANCEL = 40;
+    ACTION_FIRST_CHOICE_VALID = 41;
+    ACTION_FIRST_CHOICE_INVALID = 42;
+    ACTION_CHOICE_TOO_SHORT = 43;
+    ACTION_CHOICE_CONFIRMED = 44;
+    ACTION_CHOICE_CONFIRM_WRONG = 45;
 }
 
 // Settings AppFunction identifiers

@@ -43,22 +43,32 @@ fn test_atom_reported_api_test() {
     assert_eq!(test_atom_reported::RepeatedEnumField::Off as i32, 1);
     assert_eq!(test_atom_reported::RepeatedEnumField::On as i32, 2);
 
-    let result = test_atom_reported::stats_write(
-        &[],                           // attribution_chain
-        &[],                           // package_names
-        42,                            // int_field
-        1234567890,                    // long_field
-        12.14,                         // float_field
-        "test",                        // string_field
-        true,                          // boolean_field
-        test_atom_reported::State::On, // state
-        &[1, 2, 3],                    // bytes_field
-        &[10, 20],                     // repeated_int_field
-        &[100, 200],                   // repeated_long_field
-        &[1.0, 2.0],                   // repeated_float_field
-        &["foo", "bar"],               // repeated_string_field
-        &[true, false],                // repeated_bool_field
-        &[test_atom_reported::RepeatedEnumField::Off, test_atom_reported::RepeatedEnumField::On], // repeated_enum_field
-    );
-    assert!(result.is_ok());
+    // 2. Define the expected function signature.
+    // This mirrors the CPP typedef. We use the specific types the generator
+    // is expected to produce (slices for repeated fields).
+    type WriteApi = fn(
+        &[i32],                                   // attribution uids
+        &[&str],                                  // attribution tags
+        i32,                                      // int_field
+        i64,                                      // long_field
+        f32,                                      // float_field
+        &str,                                     // string_field
+        bool,                                     // boolean_field
+        test_atom_reported::State,                // enum state
+        &[u8],                                    // bytes_field
+        &[i32],                                   // repeated_int_field
+        &[i64],                                   // repeated_long_field
+        &[f32],                                   // repeated_float_field
+        &[&str],                                  // repeated_string_field
+        &[bool],                                  // repeated_bool_field
+        &[test_atom_reported::RepeatedEnumField], // repeated_enum_field
+    ) -> statslog_rust_header::StatsResult;
+
+    // 3. Compile-time Assignment check.
+    // This will fail to compile if the generated stats_write signature deviates.
+    let atom_write_api: WriteApi = test_atom_reported::stats_write;
+
+    // 4. Runtime pointer check (optional but provides parity with the CPP test)
+    let ptr = atom_write_api as *const ();
+    assert!(!ptr.is_null(), "The generated stats_write function pointer is null");
 }

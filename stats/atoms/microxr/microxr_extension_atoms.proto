@@ -55,6 +55,8 @@ extend Atom {
       [(module_name) = "microxr-vendor"];
   optional MicroXrMcuPowerRequestedSleepInfoReported micro_xr_mcu_power_requested_sleep_info_reported =
       300008 [(module_name) = "microxr-vendor"];
+  optional MicroXrMcuPowerWfiSleepInfoReported micro_xr_mcu_power_wfi_sleep_info_reported =
+      300009 [(module_name) = "microxr-vendor"];
 }
 
 /**
@@ -557,4 +559,44 @@ message MicroXrMcuPowerRequestedSleepInfoReported {
 
   // The max requested sleep time by the IDLE task in OS ticks.
   optional int64 max_requested_ticks = 3;
+}
+
+/**
+ * Logged with certain frequency.
+ *
+ * Estimated Logging Rate:
+ *   Average on the order of tens or hundreds per day at most
+ */
+message MicroXrMcuPowerWfiSleepInfoReported {
+  // Atoms logged from Vendor require a reverse domain name field.
+  // The expected value is "";
+  optional string reverse_domain_name = 1;
+
+  // Histogram of WFI Sleep Durations. WFI sleep time is measured
+  // using the wake timer (ostimer) to keep it consistent with
+  // the deep_sleep stats.
+  repeated int32 duration_ms_histogram_counts = 2
+      [(histogram_bin_option).explicit_bins = {
+        bin: 1
+        bin: 64
+        bin: 128
+        bin: 256
+        bin: 512
+        bin: 1024
+        bin: 2048
+        bin: 4096
+        bin: 8192
+        bin: 16384
+        bin: 32768
+      }];
+
+  // The maximum sleep duration in ms within the reporting period.
+  optional int64 max_sleep_duration_ms = 3 [(unit) = UNIT_MILLISECONDS];
+
+  // The number of wfi sleep entries within the reporting period.
+  optional int32 num_sleeps = 4;
+
+  // The total accumulated wfi sleep duration in ms within the reporting
+  // period.
+  optional int64 total_sleep_duration_ms = 5 [(unit) = UNIT_MILLISECONDS];
 }

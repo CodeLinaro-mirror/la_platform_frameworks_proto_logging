@@ -6380,6 +6380,19 @@ enum PageId {
     // OPEN: Settings > Notifications > Notification intelligence
     // CATEGORY: SETTINGS
     NOTIFICATION_INTELLIGENCE = 2207;
+
+    // OPEN: Settings > Notifications > Notification intelligence > Notification organizer
+    // CATEGORY: SETTINGS
+    NOTIFICATION_ORGANIZER = 2208;
+
+    // OPEN: Settings > Notifications > Notification intelligence > Highlight notifications
+    // CATEGORY: SETTINGS
+    NOTIFICATION_SYSTEM_HIGHLIGHT = 2209;
+
+    // Action: Settings > Sound & vibration > Vibration & haptics > Keyboard vibration intensity
+    // VALUE: vibration intensity
+    // OS: W
+    ACTION_KEYBOARD_VIBRATION_INTENSITY_CHANGED = 2210;
 }
 
 // Battery Saver schedule types.

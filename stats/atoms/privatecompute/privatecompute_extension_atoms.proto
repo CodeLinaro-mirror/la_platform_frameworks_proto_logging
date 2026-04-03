@@ -181,6 +181,7 @@ message PccDataMigrationStateChanged {
         STATE_UNKNOWN = 0;
         NON_PCC_DATA_MIGRATION_SERVICE_STARTED = 1;
         DATA_MIGRATION_COMPLETE = 2;
+        DATA_MIGRATION_FAILED = 3;
     }
     optional MigrationState migration_state = 1;
 
@@ -277,7 +278,7 @@ message PccPermissionCheckResult {
  *   Avg: 1 time in 10 minutes.
  */
 message PccInputSanitizationReported {
-    optional int64 elapsed_time_millis = 1;
+    optional int64 elapsed_time_nanos = 1 [(unit) = UNIT_NANOSECONDS];
 
     enum SanitizationResult {
         RESULT_UNKNOWN = 0;

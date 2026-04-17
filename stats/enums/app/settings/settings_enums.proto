@@ -22,7 +22,7 @@ option java_multiple_files = true;
 /**
  * The action performed in this event
  */
-// Next ID: 2199
+// Next ID: 2153
 enum Action {
 
     // Reserved for biometrics
@@ -2764,12 +2764,22 @@ enum Action {
     // ACTION: Dream reordered by drag-and-drop
     // CATEGORY: SETTINGS
     ACTION_DREAM_MOVE_ORDER = 2143;
+
+    // ACTION: Settings > Parental controls > Set up PIN through
+    //         SetupSupervisionActivity
+    // CATEGORY: SETTINGS
+    ACTION_SUPERVISION_PIN_SET_UP = 2144;
+
+    // ACTION: Settings > Parental controls > Set up PIN through
+    //         SetupSupervisionActivity > Skip recovery info setup
+    // CATEGORY: SETTINGS
+    ACTION_SUPERVISION_SKIP_PIN_RECOVERY = 2152;
 }
 
 /**
  * Id for Settings pages. Each page must have its own unique Id.
  */
-// Next ID: 2198
+// Next ID: 2204
 enum PageId {
     reserved 2123 to 2130, 2185;
 
@@ -2912,6 +2922,21 @@ enum PageId {
     // CATEGORY: SETTINGS
     // OS: 6.0
     DATE_TIME = 38;
+
+    // OPEN: Settings > Date & time > Home time zone
+    // CATEGORY: SETTINGS
+    // OS: D
+    DATE_TIME_HOME_TIME_ZONE = 2199;
+
+    // OPEN: Settings > Date & time > Time format
+    // CATEGORY: SETTINGS
+    // OS: C
+    DATE_TIME_TIME_FORMAT = 2202;
+
+    // OPEN: Settings > Date & time > Notifications
+    // CATEGORY: SETTINGS
+    // OS: C
+    DATE_TIME_NOTIFICATIONS = 2203;
 
     // OPEN: Settings > Developer options
     // CATEGORY: SETTINGS
@@ -6334,6 +6359,14 @@ enum PageId {
     // ACTION: Settings > Sound & vibration > Assistant Volume
     // CATEGORY: SETTINGS
     ACTION_ASSISTANT_VOLUME = 2198;
+
+    // OPEN: Settings > Network & Internet > Internet
+    // CATEGORY: SETTINGS
+    TROUBLESHOOTING_WIFI_SELECTION = 2200;
+
+    // OPEN: Settings > Network & Internet > Internet
+    // CATEGORY: SETTINGS
+    TROUBLESHOOTING_WIFI_AUTO_CONNECTION = 2201;
 }
 
 // Battery Saver schedule types.

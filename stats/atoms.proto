@@ -1965,7 +1965,7 @@ message Atom {
     extensions 1223; // ComputerControlSessionReported computer_control_session_reported
     extensions 1224; // ComputerControlFailedSessionReported computer_control_failed_session_reported
     extensions 1225; // MediaScreenLaunched media_screen_launched
-    extensions 1226; // WearLiveUpdateSettingEventReported wear_live_update_setting_event_reported
+    extensions 1226; // WearLiveEntrySettingEventReported wear_live_entry_setting_event_reported
     extensions 1227; // WearSetupWizardBlockingAppUpdateResultReported wear_setup_wizard_blocking_app_update_result_reported
     extensions 1228; // WsBlockingAppUpdateNotificationShownStatusReported ws_blocking_app_update_notification_shown_status_reported
     extensions 1229; // WearTrayAnimationStarted wear_tray_animation_started
@@ -2042,6 +2042,45 @@ message Atom {
     extensions 1300; // RequestReadScreenContextDialogActionReported request_read_screen_context_dialog_action_reported
     extensions 1301; // DefaultAppSettingsViewed default_app_settings_viewed
     extensions 1302; // DefaultAssistantSettingsReadScreenContextToggleActionReported default_assistant_settings_read_screen_context_toggle_action_reported
+    extensions 1303; // LocationButtonRequestResultReported location_button_request_result_reported
+    extensions 1304; // WearGestureExperienceEventReported wear_gesture_experience_event_reported
+    extensions 1305; // NpuModelLoadRequested npu_model_load_requested
+    extensions 1306; // NpuModelLoadPolicyResponded npu_model_load_policy_responded
+    extensions 1307; // NpuModelLoadRequestCancelled npu_model_load_request_cancelled
+    extensions 1308; // NpuModelLoadStateChanged npu_model_load_state_changed
+    extensions 1309; // WearNotificationProcessingSkipped wear_notification_processing_skipped
+    extensions 1310; // IpSecPacketLossDetectorReported ip_sec_packet_loss_detector_reported
+    // reserved 1311
+    extensions 1312; // AppUsageQueryEventStats app_usage_query_event_stats
+    extensions 1313; // UsageEventReportedStats usage_event_reported_stats;
+    extensions 1314; // WifiContinuousRangingStartReported wifi_continuous_ranging_start_reported
+    extensions 1315; // WifiContinuousRangingStopReported wifi_continuous_ranging_stop_reported
+    extensions 1316; // MediaSessionCreationReported media_session_creation_reported
+    extensions 1317; // ProfilingTriggerCallbackStatus profiling_trigger_callback_status
+    extensions 1318; // MediaRouterSetBluetoothA2dpOnReported media_router_set_bluetooth_a2dp_on_reported
+    extensions 1319; // LocationButtonSessionReported location_button_session_reported
+    extensions 1320; // PiaInstallStagesReported pia_install_stages_reported
+    extensions 1321; // PrivacyDashboardAgentActivityViewed privacy_dashboard_agent_activity_viewed
+    extensions 1322; // PrivacyDashboardAgentTimelineViewed privacy_dashboard_agent_timeline_viewed
+    extensions 1323; // PrivacyDashboardAgentTimelineInteractionReported privacy_dashboard_agent_timeline_interaction_reported
+    extensions 1324; // PrivacyDashboardAgentTimelineOptionInteractionReported privacy_dashboard_agent_timeline_option_interaction_reported
+    extensions 1325; // WifiContinuousRangingDistanceReported wifi_continuous_ranging_distance_reported
+    extensions 1326; // CertificateValidationFailureReported certificate_validation_failure_reported
+    extensions 1327; // TlsEncryptedClientHelloHandshakeReported tls_encrypted_client_hello_handshake_reported
+    extensions 1328; // SignaturePickerLaunched signature_picker_launched
+    extensions 1329; // SignatureSelected signature_selected
+    extensions 1330; // SignatureCreateLaunched signature_create_launched
+    extensions 1331; // SignatureCreated signature_created
+    extensions 1332; // SignaturesLoadDuration signatures_load_duration
+    extensions 1333; // SignatureSaveDuration signature_save_duration
+    extensions 1334; // SignatureProviderOpenDuration signature_provider_open_duration
+    extensions 1335; // SignatureAppError signature_app_error
+    extensions 1336; // SignatureSettingsLaunched signature_settings_launched
+    extensions 1337; // SignatureDeleted signature_deleted
+    extensions 1338; // SignatureDeleteDuration signature_delete_duration",
+    extensions 1339; // WsNotificationErrorDbExceptionCaught ws_notification_error_db_exception_caught
+    extensions 1340; // SuspiciousWakelockBehaviorReported suspicious_wakelock_behavior_reported
+    extensions 1341; // DnsHttpsEndpointEventReported dns_https_endpoint_event_reported
     extensions 9999; // Atom9999 atom_9999
     // StatsdStats tracks platform atoms with ids up to 1500.
     // Update StatsdStats::kMaxPushedAtomId when atom ids here approach that value.
@@ -2064,7 +2103,7 @@ message Atom {
     // ID Range: 300,000 - 349,999
 
     // Pulled events will start at field 10000.
-    // Next: 10266
+    // Next: 10270
     oneof pulled {
       WifiBytesTransfer wifi_bytes_transfer = 10000
           [(module_name) = "framework"];
@@ -2455,12 +2494,16 @@ message Atom {
     extensions 10257; // MemcgMemoryStatSnapshot memcg_memory_stat_snapshot
     extensions 10258; // SupervisionState supervision_state
     extensions 10259; // AdaptiveSuspendStats adaptive_suspend_stats
-    extensions 10260; // AppUsageQueryEventStats app_usage_query_event_stats
+    // 10260 is reserved due to moved atom to pushed atom
     extensions 10261; // WsPhoneMetadataSnapshot ws_phone_metadata_snapshot
-    extensions 10262; // UsageEventReportedStats usage_event_reported_stats
+    // 10262 is reserved due to moved atom to pushed atom
     extensions 10263; // TrustTokenState trust_token_state
     extensions 10264; // WearKeyguardLockState wear_keyguard_lock_state
     extensions 10265; // CredentialManagerSettingsSnapshot credential_manager_settings_snapshot
+    extensions 10266; // Keystore2PostProcessorInfo keystore2_post_processor_info
+    extensions 10267; // Keystore2KeyCreationPerUid keystore2_key_creation_per_uid
+    extensions 10268; // Keystore2KeyOperationPerUid keystore2_key_operation_per_uid
+    extensions 10269; // WebViewPinQuota webview_pin_quota
     extensions 99999; // Atom99999 atom_99999
 
     // }}} End pulled Android platform extension atoms.
@@ -2476,7 +2519,7 @@ message Atom {
     // Field numbers 200,000 - 299,999 are reserved for future use; do not use them at all.
     // Field numbers 300,000 - 399,999 are reserved for generic vendor atoms.
     // Field numbers 400,000 and above reserved for future use; do not use them at all.
-    reserved 54, 58, 83, 98, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 10008, 10036, 10040, 10041, 10228, 21004, 21005;
+    reserved 54, 58, 83, 98, 360 to 363, 492, 597, 801, 850, 936, 937, 938, 939, 1311, 10008, 10036, 10040, 10041, 10228, 10260, 10262, 21004, 21005;
 }
 
 /*
@@ -2624,6 +2667,7 @@ message ActivityActionBlocked {
     optional bool multi_window = 12;
     optional int32 bal_code = 13;
     optional string task_debug_info = 14;
+    optional bool enforce_block = 15;
 }
 
 /**
@@ -3081,6 +3125,8 @@ message WifiDisconnectReported {
         DISCONNECT_FIRMWARE_ALERT = 10026;
         // Pre-evaluation failed for this network
         DISCONNECT_PRE_EVALUATION_FAIL = 10027;
+        // Current suggestion network is disallowed by app
+        DISCONNECT_DISALLOW_CURRENT_SUGGESTED_NETWORK = 10028;
     }
 
     // How long the session lasted from successful connection to disconnect.
@@ -6922,9 +6968,11 @@ message ForegroundServiceStateChanged {
         PROCESS_CAPABILITY_USER_RESTRICTED_NETWORK = 32;
     }
 
+    // Note that ag/874223717 fixed to use the statsd process state enum values instead of the framework values.
     optional android.app.ProcessStateEnum service_uid_state = 24 [default = PROCESS_STATE_UNKNOWN];
     optional ProcessCapability service_uid_capabilities = 25;
 
+    // Note that ag/874223717 fixed to use the statsd process state enum values instead of the framework values.
     optional android.app.ProcessStateEnum calling_uid_state = 26 [default = PROCESS_STATE_UNKNOWN];
     optional ProcessCapability calling_uid_capabilities = 27;
 
@@ -7162,6 +7210,12 @@ message LmkKillOccurred {
 
     // How many processes hosting foreground services
     optional int32 procs_with_foreground_services = 17;
+
+    // Anon RSS
+    optional int64 anon_rss_in_bytes = 18[(unit) = UNIT_BYTES];
+
+    // DMABUF RSS
+    optional int64 dmabuf_rss_in_bytes = 19[(unit) = UNIT_BYTES];
 }
 
 /*
@@ -8525,6 +8579,9 @@ message BootTimeEventDuration {
         // Init's total time spent for completing the 1st stage.
         // Logged from bootstat.
         ANDROID_INIT_STAGE_1 = 19;
+        // Bootloader's splash screen show duration.
+        // Logged from bootstat.
+        BOOTLOADER_SPLASH = 20;
     }
 
     // Type of the event.
@@ -10182,8 +10239,19 @@ message PackageAssociationProcessStatsProto {
     optional string component_name = 1;
     // Information on one source in this association.
     repeated PackageAssociationSourceProcessStatsProto sources = 2;
-}
 
+    // Total count of the times this association appeared.
+    optional int32 total_count = 3;
+
+    // Millisecond uptime total duration this association was around.
+    optional int64 total_duration_ms = 4[(unit) = UNIT_MILLISECONDS];
+
+    // Total count of the times this association became actively impacting its target process.
+    optional int32 active_count = 5;
+
+    // Millisecond uptime total duration this association was around.
+    optional int64 active_duration_ms = 6[(unit) = UNIT_MILLISECONDS];
+}
 
 message ProcessStatsPackageProto {
     // Name of package.
@@ -12521,6 +12589,8 @@ message ProcessStartTime {
         HOSTING_TYPE_SYSTEM = 12;
         HOSTING_TYPE_TOP_ACTIVITY = 13;
         HOSTING_TYPE_EMPTY = 14;
+        HOSTING_TYPE_STARTED_SERVICE = 15;
+        HOSTING_TYPE_BOUND_SERVICE = 16;
     }
 
     optional HostingTypeId hosting_type_id = 11;
@@ -12540,6 +12610,22 @@ message ProcessStartTime {
 
     // The name of the process that triggered this process start.
     optional string caller_process_name = 14;
+
+    // The authority of the content provider that triggered the process start.
+    optional string content_provider_authority = 15;
+
+    // Whether the content provider is stable.
+    optional bool is_stable = 16;
+
+    enum HostingZygote {
+        HOSTING_ZYGOTE_UNKNOWN = 0;
+        HOSTING_ZYGOTE_REGULAR = 1;
+        HOSTING_ZYGOTE_WEBVIEW = 2;
+        HOSTING_ZYGOTE_APP = 3;
+    }
+
+    // The zygote from which the process was spawned.
+    optional HostingZygote hosting_zygote = 17;
 }
 
 /**
@@ -12847,7 +12933,6 @@ message MediametricsAudiorecordReported {
 /**
  * Track how we arbitrate between microphone/input requests.
  * Logged from
- *   frameworks/av/media/libnblog/ReportPerformance.cpp
  *   frameworks/av/services/mediaanalytics/statsd_audiothread.cpp
  */
 message MediametricsAudiothreadReported {
@@ -14617,7 +14702,7 @@ message RebootEscrowRebootReported {
 /**
  * Logs stats for AppSearch function calls
  *
- * Next tag: 28
+ * Next tag: 29
  */
 message AppSearchCallStatsReported {
     // The sampling interval for this specific type of stats
@@ -14712,6 +14797,9 @@ message AppSearchCallStatsReported {
 
     // Time passed while the task is running in AppSearch without any waiting time.
     optional int32 unblocked_appsearch_latency_millis = 27;
+
+    // The latency for get user instance
+    optional int32 get_user_instance_latency_millis = 28;
 }
 
 /**
@@ -16071,6 +16159,20 @@ message CameraActionEvent {
 
     // Is shared mode enabled
     optional bool shared_mode = 32;
+
+    // MultiResolutionImageReader metrics
+    enum MultiResolutionImageReaderType {
+        MRIR_UNKNOWN = 0;
+        MRIR_OFF = 1;
+        MRIR_SINGLE = 2;
+        MRIR_CONCURRENT = 3;
+    }
+
+    optional MultiResolutionImageReaderType mrir_type = 33;
+
+    // Reprocessing format
+    optional bool has_input_stream = 34;
+    optional int32 reprocess_format = 35;
 }
 
 /**
@@ -17434,6 +17536,15 @@ message DeviceTelephonyProperties {
     optional bool has_managed_profile_dedicated_sub = 4;
     // Number of SIM slots with support for Multiple Enabled Profiles on the device
     optional int32 mep_supported_slot_count = 5;
+    // Value of the ro.vendor.api_level system property
+    optional int32 ro_vendor_api_level = 6;
+    // Value of the ro.board_api_level system property
+    optional int32 ro_board_api_level = 7;
+
+    // Bitmask of available telephony features.
+    // Bits are defined by DeviceTelephonyFeatures in
+    // frameworks/proto_logging/stats/enums/telephony/enums.proto
+    optional int64 telephony_features = 8;
 }
 
 /**
@@ -19538,7 +19649,8 @@ message KeystoreKeyEventReported {
  * interested in collecting. See the messages with names starting with
  * "Keystore2KeyCreation" for the others.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2KeyCreationWithGeneralInfo {
     // Algorithm associated with the key.
@@ -19605,7 +19717,8 @@ message Keystore2KeyCreationWithGeneralInfo {
  * interested in collecting. See the messages with names starting with
  * "Keystore2KeyCreation" for the others.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2KeyCreationWithAuthInfo {
     // Mirror of
@@ -19653,7 +19766,8 @@ message Keystore2KeyCreationWithAuthInfo {
  * interested in collecting. See the messages with names starting with
  * "Keystore2KeyCreation" for the others.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2KeyCreationWithPurposeAndModesInfo {
     // Algorithm associated with the key.
@@ -19695,7 +19809,8 @@ message Keystore2KeyCreationWithPurposeAndModesInfo {
  * system/security/keystore2/src/metrics_store.rs). This can happen if many
  * unexpected combinations of field values are emitted by devices in the field.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2AtomWithOverflow {
     // Atom ID as defined in
@@ -19716,7 +19831,8 @@ message Keystore2AtomWithOverflow {
  * interested in collecting. See the messages with names starting with
  * "Keystore2KeyOperation" for the others.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2KeyOperationWithPurposeAndModesInfo {
     // Mirror of
@@ -19769,7 +19885,8 @@ message Keystore2KeyOperationWithPurposeAndModesInfo {
  * interested in collecting. See the messages with names starting with
  * "Keystore2KeyOperation" for the others.
  *
- * Logged from: system/security/keystore2/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2KeyOperationWithGeneralInfo {
     enum Outcome {
@@ -19807,7 +19924,8 @@ message Keystore2KeyOperationWithGeneralInfo {
 /**
  * Logs Keystore2 storage statistics.
  *
- * Logged from: system/security/keystore2/src/metrics.rs
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2StorageStats {
     enum Storage {
@@ -19905,7 +20023,9 @@ message RkpPoolStats {
 
 /**
  * Logs: Number of keystore2 crashes per-boot cycle.
- * Logged from: system/security/keystore2
+ *
+ * Logged from: system/security/keystore2/src/metrics.rs via
+ * StatsPullAtomService using the IKeystoreMetrics service.
  */
 message Keystore2CrashStats {
     optional int32 count_of_crash_events = 1;
@@ -21115,6 +21235,8 @@ message PackageInstallationSessionReported {
 
     // The process importance of the app being updated.
     optional int32 app_importance = 29;
+    // Whether the package's signature block is signed with a Post Quantum Crypto signing key.
+    optional bool is_pqc_signed = 30;
 }
 
 message PackageUninstallationReported {
@@ -22085,6 +22207,10 @@ message AppProcessDied {
 
     // Whether or not this process is hosting one or more foregound services.
     optional bool has_foreground_services = 8;
+
+    // The exit status argument of exit() if the application calls it, or the
+    // number if the application is signaled.
+    optional int32 exit_status = 9;
 }
 
 // Each pull creates multiple atoms. One for each incremental package.
@@ -25299,6 +25425,18 @@ message DisplayBrightnessChanged {
 
     // Direction of a display brightness adjustment, determined by comparing current and initial brightness in nits.
     optional android.display.BrightnessDirectionEnum brightness_direction = 27;
+
+    // Ambient color temperature, in Kelvin.
+    optional float ambient_color_temperature = 28;
+
+    // Thermal throttling status.
+    optional android.display.ThermalStatusEnum thermal_status = 29;
+
+    // Display state reason.
+    optional android.display.DisplayStateReasonEnum display_state_reason = 30;
+
+    // Display policy.
+    optional android.display.DisplayPolicyEnum display_policy = 31;
 }
 
 // Logs daily ambient brightness stats.

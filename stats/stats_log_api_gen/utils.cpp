@@ -16,10 +16,12 @@
 
 #include "utils.h"
 
+#include <inttypes.h>
 #include <stdio.h>
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -27,6 +29,7 @@
 #include <map>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "Collation.h"
@@ -437,7 +440,6 @@ string to_cpp_typesafe_name(const AtomField& field) {
         case JAVA_TYPE_STRING:
             return "std::string";
         case JAVA_TYPE_BYTE_ARRAY:
-            return "std::vector<uint8_t>";
         case JAVA_TYPE_BOOLEAN_ARRAY:
             return "std::vector<uint8_t>";
         case JAVA_TYPE_INT_ARRAY:
@@ -678,22 +680,33 @@ void write_native_atom_enums(FILE* out, const Atoms& atoms) {
     }
 }
 
-int write_native_atom_types(FILE* out, const Atoms& atoms, const char* pushedApiName) {
+static int write_native_atom_enums_typesafe(FILE* out, const AtomDecl& atomFields);
+
+int write_native_atom_types(FILE* out, const Atoms& atoms, const char* pushedApiName,
+                            bool includeFields) {
     for (auto& atomDecl : atoms.decls) {
-        if (atomDecl->atomType == ATOM_TYPE_PUSHED) {
-            fprintf(out, "// Usage: %s(const %s& atom);\n", pushedApiName,
-                    atomDecl->message.c_str());
-        } else {
-            fprintf(out,
-                    "// Usage: addAStatsEvent(AStatsEventList* pulled_data, const %s& atom);\n",
-                    atomDecl->message.c_str());
+        // skip struct definition if no fields needed and no enums
+        if (!includeFields && get_enum_fields(*atomDecl).empty()) {
+            continue;
+        }
+
+        if (includeFields && pushedApiName != nullptr) {
+            // generate usage comments only when there is going to be a generated API for
+            // the atom struct
+            if (atomDecl->atomType == ATOM_TYPE_PUSHED) {
+                fprintf(out, "// Usage: %s(const %s& atom);\n", pushedApiName,
+                        atomDecl->message.c_str());
+            } else {
+                fprintf(out,
+                        "// Usage: addAStatsEvent(AStatsEventList* pulled_data, const %s& atom);\n",
+                        atomDecl->message.c_str());
+            }
         }
 
         fprintf(out, "struct %s final {\n", atomDecl->message.c_str());
 
         // write enum definitions
-        if (write_native_atom_enums_typesafe(out, *atomDecl,
-                                             /*useScopedEnums=*/true) != 0) {
+        if (write_native_atom_enums_typesafe(out, *atomDecl) != 0) {
             return 1;
         }
 
@@ -702,16 +715,48 @@ int write_native_atom_types(FILE* out, const Atoms& atoms, const char* pushedApi
             if (field.javaType == JAVA_TYPE_ATTRIBUTION_CHAIN) {
                 fprintf(out, "  std::vector<AttributionNode> %s;\n", field.name.c_str());
             } else {
-                fprintf(out, "  %s %s;\n", to_cpp_typesafe_name(field).c_str(), field.name.c_str());
+                // printing field type & its name
+                fprintf(out, "  %s %s", to_cpp_typesafe_name(field).c_str(), field.name.c_str());
+
+                // printing field default value if provided & supported
+                if (field.defaultValue.index() != 0) {
+                    if (get_if<string>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = \"%s\"", get<string>(field.defaultValue).c_str());
+                    } else if (get_if<bool>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = %s", get<bool>(field.defaultValue) ? "true" : "false");
+                    } else if (get_if<int32_t>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = %d", get<int32_t>(field.defaultValue));
+                    } else if (get_if<int64_t>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = %" PRId64, get<int64_t>(field.defaultValue));
+                    } else if (get_if<float>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = %ff", get<float>(field.defaultValue));
+                    } else if (get_if<AtomField::EnumValueConst>(&field.defaultValue) != nullptr) {
+                        fprintf(out, " = %s::%s", to_cpp_typesafe_name(field).c_str(),
+                                get<AtomField::EnumValueConst>(field.defaultValue).name.c_str());
+                    } else {
+                        fprintf(stderr, "[WARN] Unsupported default value type (%d)\n",
+                                static_cast<int>(field.defaultValue.index()));
+                        return 1;
+                    }
+                } else {
+                    fprintf(out, " = {}");
+                }
+                fprintf(out, ";\n");
             }
         }
+
+        fprintf(out, "  constexpr static int kAtomId = %d;\n",
+                static_cast<int>(atomDecl->code));
+
+        fprintf(out, "  constexpr static int kFieldsCount = %d;\n",
+                static_cast<int>(atomDecl->fields.size()));
 
         fprintf(out, "};\n\n");
     }
     return 0;
 }
 
-int write_native_atom_enums_typesafe(FILE* out, const AtomDecl& atomFields, bool useScopedEnums) {
+static int write_native_atom_enums_typesafe(FILE* out, const AtomDecl& atomFields) {
     // maps proto enumType to its full type name
     map<string, string> processedEnums;
     for (auto& field : get_enum_fields(atomFields)) {
@@ -732,9 +777,7 @@ int write_native_atom_enums_typesafe(FILE* out, const AtomDecl& atomFields, bool
 
         processedEnums.insert(std::make_pair(field.enumTypeName, field.enumTypeNameFull));
 
-        const char* scopedEnumSpecifier = useScopedEnums ? "class " : "";
-
-        fprintf(out, "  enum %s%s {\n", scopedEnumSpecifier, field.enumTypeName.c_str());
+        fprintf(out, "  enum %s {\n", field.enumTypeName.c_str());
         size_t i = 0;
         for (map<int, string>::const_iterator value = field.enumValues.begin();
              value != field.enumValues.end(); value++) {
@@ -785,7 +828,7 @@ void write_native_method_header(FILE* out, const string& methodName,
                                 const SignatureInfoMap& signatureInfoMap,
                                 const AtomDecl& attributionDecl, bool isVendorAtomLogging) {
     for (const auto& [signature, _] : signatureInfoMap) {
-        string closer =
+        const string closer =
                 contains_repeated_field(signature) ? "\n__INTRODUCED_IN(__ANDROID_API_T__);" : ";";
         write_native_method_signature(out, methodName, signature, attributionDecl, closer,
                                       isVendorAtomLogging);
@@ -1144,16 +1187,6 @@ int get_max_requires_api_level(int minApiLevel, const AtomDeclSet* atomDeclSet,
         return API_Q;  // for StatsLog.writeRaw()
     }
     return 0;
-}
-
-std::optional<AtomDeclSet> get_annotations(int fieldNumber,
-                                      const FieldNumberToAtomDeclSet& fieldNumberToAtomDeclSet) {
-    const FieldNumberToAtomDeclSet::const_iterator fieldNumberToAtomDeclSetIt =
-            fieldNumberToAtomDeclSet.find(fieldNumber);
-    if (fieldNumberToAtomDeclSet.end() == fieldNumberToAtomDeclSetIt) {
-        return std::nullopt;
-    }
-    return fieldNumberToAtomDeclSetIt->second;
 }
 
 bool has_histograms(const AtomDeclSet& decls) {
